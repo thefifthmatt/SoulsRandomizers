@@ -90,12 +90,12 @@ namespace RandomizerCommon
         public readonly Dictionary<ItemKey, HashSet<string>> ExcludeTags = new();
         // Required locations for various items
         public readonly Dictionary<ItemKey, HashSet<string>> RequireTags = new();
-        // Exclude tags for key items specifically. Used for counting purposes, and ash placement in DS3.
+        // Exclude tags for key items specifically. Used for counting purposes, check markers, and ash placement in DS3.
         public readonly HashSet<string> NoKeyTags = new();
         // Exclude tags for quest items specifically. Used for counting purposes.
         public readonly HashSet<string> NoQuestTags = new();
-        // Require tags for key items. Used for counting purposes.
-        private readonly HashSet<string> KeyTags = new();
+        // Require tags for key items. Used for counting purposes and check markers.
+        public readonly HashSet<string> KeyTags = new();
         // Require tags for quest items. Used for counting purposes.
         private readonly HashSet<string> QuestTags = new();
         // Eligible tags for race mode locations. No longer used for placement, as RequireTags now does this.
@@ -117,8 +117,8 @@ namespace RandomizerCommon
         private ItemPreset ConfigPreset { get; set; }
 
         // Used for key item counting
-        public readonly SortedDictionary<string, List<LocationScope>> AllTags = new SortedDictionary<string, List<LocationScope>>();
-        public readonly SortedDictionary<string, List<LocationScope>> AllAreas = new SortedDictionary<string, List<LocationScope>>();
+        public readonly SortedDictionary<string, List<LocationScope>> AllTags = new SortedDictionary<string, List<LocationScope>>(StringComparer.InvariantCulture);
+        public readonly SortedDictionary<string, List<LocationScope>> AllAreas = new SortedDictionary<string, List<LocationScope>>(StringComparer.InvariantCulture);
         private bool MoreMaxSlots;
 
         private static readonly List<string> ds3LocationOrder = new List<string> {
@@ -161,7 +161,7 @@ namespace RandomizerCommon
             {
                 // TODO: Phrasing
                 // Use stable version of item location metadata
-                // This will result in the same item placement as v0.12. It prevents using new features and fixes added since then and is not recommended unless you're continuing an older run.
+                // This will result in the same item placement as v0.12. It prevents using new features and fixes and is not recommended unless you're continuing an older run.
                 throw new Exception($"Can't use new features while using older stable item location metadata");
             }
             if (!Stable && opt["fog"])
@@ -206,12 +206,17 @@ namespace RandomizerCommon
             // Config vars
             // ItemOpts.Source = opt;
             ItemOpts.AddAll(opt.GetLogicOptions());
+            // Early use of preset before validation and processing
             if (itemPreset?.Options != null)
             {
-                // Early use of preset before validation and processing
                 PresetOpts.UnionWith(itemPreset.Options);
-                ItemOpts.AddAll(PresetOpts);
             }
+            if (itemPreset?.NewItems != null)
+            {
+                // This is just for imbuedsplit which is currently all-or-nothing
+                PresetOpts.UnionWith(itemPreset.NewItems.Where(i => i.Group != null).Select(i => i.Group));
+            }
+            ItemOpts.AddAll(PresetOpts);
             foreach (ConfigAnnotation config in ann.Config)
             {
                 if (ItemOpts.Source != null)
@@ -285,13 +290,32 @@ namespace RandomizerCommon
             if (ann.NewItems != null)
             {
                 List<ItemAnnotation> items = new();
+                HashSet<string> presetGroups = new();
+                HashSet<ItemKey> presetIds = new();
+                if (itemPreset?.NewItems != null)
+                {
+                    presetGroups.UnionWith(itemPreset.NewItems.Select(i => i.Group).Where(x => x != null));
+                    presetIds.UnionWith(itemPreset.NewItems.Select(i => i.Key).Where(x => x != null));
+                }
                 foreach (NewItemAnnotation newItem in ann.NewItems)
                 {
                     newItem.ConfigName = newItem.OverrideConfigName ?? toConfigName(newItem.Name);
                     // Uniqueness is checked by AddItemName
                     newItem.Key = new ItemKey(ItemType.Goods, newItem.BaseID);
-                    // TODO: General options switch
-                    newItem.Enabled = newItem.Switch != null && newItem.Switch.Split(' ').All(s => opt[s]);
+                    if (itemPreset != null)
+                    {
+                        newItem.Enabled = presetGroups.Contains(newItem.Switch) || presetIds.Contains(newItem.Key);
+                    }
+                    else
+                    {
+                        // TODO: General options switch
+                        newItem.Enabled = newItem.Switch != null && newItem.Switch.Split(' ').All(s => opt[s]);
+                    }
+                    if (newItem.Content == "dlc" && !opt["dlc"])
+                    {
+                        newItem.Enabled = false;
+                    }
+                    // The item should be added regardless with externalPreset, even when not placed, in case it's provided in item metadata
                     if (newItem.Enabled || externalPreset != null)
                     {
                         items.Add(new ItemAnnotation
@@ -492,6 +516,10 @@ namespace RandomizerCommon
                 {
                     itemPreset.Resolve(game, ItemGroups, keyAliases, defPreset);
                     ConfigPreset = itemPreset;
+                    if (Stable && itemPreset.NewItems != null && itemPreset.NewItems.Count > 0)
+                    {
+                        throw new Exception($"New items are not supported with stable item location metadata");
+                    }
                 }
                 // Console.WriteLine(ConfigPreset.ToYamlString());
                 if (opt["dlc"])
@@ -918,6 +946,14 @@ namespace RandomizerCommon
             if (opt["latedragonbarrow"] && Items.TryGetValue("dectusmedallionright", out ItemKey dectusRight) && NorandomItems.Contains(dectusRight))
             {
                 throw new Exception($"You must randomize key items if Leyndell is required to reach Dragonbarrow, as otherwise Dectus Medallion (Right) is not considered reachable");
+            }
+            if (opt["fog"] && opt["deathless"])
+            {
+                throw new Exception("Deathless routing is not supported with Fog Gate Randomizer yet");
+            }
+            if ((opt["enddlc"] || opt["endbase"]) && !opt["dlc"])
+            {
+                throw new Exception("Cannot require a specific final boss order without enabling DLC, as it either requires editing DLC files or puts DLC in logic");
             }
             MoreMaxSlots = opt["moremaxslots"] || PresetOpts.Contains("moremaxslots");
 
@@ -2040,7 +2076,7 @@ namespace RandomizerCommon
                 {
                     text = $"In {FullArea(slot.Area)}{specialText}";
                 }
-                SortedSet<string> tagHints = new SortedSet<string>(slot.TagList.Where(t => TagHints.ContainsKey(t)).Select(t => TagHints[t]));
+                SortedSet<string> tagHints = new SortedSet<string>(slot.TagList.Where(t => TagHints.ContainsKey(t)).Select(t => TagHints[t]), StringComparer.InvariantCulture);
                 // This is maybe too much hint
                 if (tagHints.Count > 0 && false)
                 {
@@ -2066,8 +2102,8 @@ namespace RandomizerCommon
             List<ItemLocKey> sources = new List<ItemLocKey> { key };
             Func<bool, string> autoText = addPlace =>
             {
-                SortedSet<string> models = new SortedSet<string>();
-                SortedSet<string> locs = new SortedSet<string>();
+                SortedSet<string> models = new SortedSet<string>(StringComparer.InvariantCulture);
+                SortedSet<string> locs = new SortedSet<string>(StringComparer.InvariantCulture);
                 List<Entity> entities = loc.Locs
                     .SelectMany(k => k.Entities)
                     .Where(e => !string.IsNullOrEmpty(e.MapName))
@@ -2222,7 +2258,7 @@ namespace RandomizerCommon
 
         public Dictionary<string, bool> GetConfig(IEnumerable<string> enabled)
         {
-            SortedSet<string> enabledSet = new SortedSet<string>(enabled);
+            SortedSet<string> enabledSet = new SortedSet<string>(enabled, StringComparer.InvariantCulture);
             Dictionary<string, bool> config = new Dictionary<string, bool>();
             Dictionary<string, bool> config2 = new Dictionary<string, bool>();
             foreach (ConfigAnnotation vars in configVars)
@@ -2242,6 +2278,12 @@ namespace RandomizerCommon
                 if (!x.SetEquals(x2)) throw new Exception($"Config mismatch:\nOld {string.Join(", ", x)}\nNew {string.Join(", ", x2)}");
             }
             return config2;
+        }
+
+        // This could also be IsNewItem(ItemKey), or an ItemKey->string map, but those require some denormalization
+        public HashSet<ItemKey> GetNewItems()
+        {
+            return new(NewItems.Values.Where(i => i.Enabled).Select(i => i.Key));
         }
 
         internal class ItemOptions
@@ -2577,6 +2619,7 @@ namespace RandomizerCommon
             public string Desc { get; set; }
             public string Desc2 { get; set; }
             public string Switch { get; set; }
+            public string Content { get; set; }
             // ConfigName for item which includes this one. The parent includes the logic conditions of all children recursively.
             public string Parent { get; set; }
             public int BaseID { get; set; }
@@ -2987,9 +3030,9 @@ namespace RandomizerCommon
             {
                 if (name != null)
                 {
-                    return new SortedSet<string> { name };
+                    return new SortedSet<string>(StringComparer.InvariantCulture) { name };
                 }
-                return new SortedSet<string>(exprs.SelectMany(e => e.FreeVars()));
+                return new SortedSet<string>(exprs.SelectMany(e => e.FreeVars()), StringComparer.InvariantCulture);
             }
 
             public bool Needs(string check)

@@ -36,7 +36,7 @@ namespace RandomizerCommon
         private static readonly int optVersion = 4;
         private static readonly string optVersionStr = $"v{optVersion}";
         [YamlIgnore]
-        private SortedSet<string> OptionsSet = new SortedSet<string>(EldenDefaultOptions);
+        private SortedSet<string> OptionsSet = new SortedSet<string>(EldenDefaultOptions, StringComparer.InvariantCulture);
         public string Options
         {
             get => OptionsSet.Count == 0 ? "none" : string.Join(' ', OptionsSet);
@@ -108,7 +108,7 @@ namespace RandomizerCommon
         // Temporary option
         public bool RandomScaling = false;
 
-        public static readonly SortedSet<string> EldenDefaultOptions = new SortedSet<string> { "bosshp", "regularhp", optVersionStr };
+        public static readonly SortedSet<string> EldenDefaultOptions = new SortedSet<string>(StringComparer.InvariantCulture) { "bosshp", "regularhp", optVersionStr };
 
         public class ClassAssignment
         {
@@ -314,7 +314,7 @@ namespace RandomizerCommon
             // If not merge/inherit and main one >0 and different: EnemyMultiplier. If none: Pools.Pool (when not default), RemoveSource
             // But... the same logic is replicated several times over :NotLikeThis:
             string sortUniq(IEnumerable<string> phrases) => string.Join("; ", phrases.Where(s => s != null).SelectMany(s => PhraseRe.Split(s.ToLowerInvariant())).Distinct().OrderBy(x => x, StringComparer.InvariantCulture));
-            SortedDictionary<string, string> data = new SortedDictionary<string, string>();
+            SortedDictionary<string, string> data = new SortedDictionary<string, string>(StringComparer.InvariantCulture);
             bool exists(string pool)
             {
                 return pool != null && pool.ToLowerInvariant() != "none";
@@ -345,7 +345,7 @@ namespace RandomizerCommon
                 {
                     // Hardcoded, NoRandom is inconsistent here
                     if (cl == EnemyClass.Scarab || assign == null) continue;
-                    SortedDictionary<string, string> classData = new SortedDictionary<string, string>();
+                    SortedDictionary<string, string> classData = new SortedDictionary<string, string>(StringComparer.InvariantCulture);
                     if (assign.MergeParent)
                     {
                         classData["MergeParent"] = "true";
@@ -402,6 +402,7 @@ namespace RandomizerCommon
             ["scaleup"] = new Text("Only scale enemies up", "EldenForm_scaleup"),
             ["impolite"] = new Text("Impolite enemies", "EldenForm_impolite"),
             ["ledatalk"] = new Text("Keep Leda's speech in Enir-Ilim", "EldenForm_ledatalk"),
+            ["skipdialogue"] = new Text("Skip waiting for dialogue for boss kills", "EldenForm_skipdialogue"),
         };
         [Localize]
         public static readonly Dictionary<string, Text> PresetOptionsLabels = new Dictionary<string, Text>

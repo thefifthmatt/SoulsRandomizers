@@ -2,6 +2,8 @@
 using SoulsIds;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.Metrics;
+using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -9,6 +11,7 @@ using System.Numerics;
 using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using YamlDotNet.Serialization;
+using static Org.BouncyCastle.Asn1.Cmp.Challenge;
 using static RandomizerCommon.AnnotationData;
 using static RandomizerCommon.ExternalItemPreset;
 using static RandomizerCommon.LocationData;
@@ -1498,7 +1501,7 @@ namespace RandomizerCommon
         private PARAM.Row rold;
         private int rowStart = 85606000;
         private Dictionary<int, uint> allMarkerFlags = new();
-        private void AddConditionalMark(int placeNameId, string mapId, Vector3 pos, uint appearFlag, uint disappearFlag, bool ignoreFlags = false, int iconId = -1, int placeNameId2 = -1)
+        private void AddConditionalMark(int placeNameId, string mapId, Vector3 pos, uint appearFlag, uint disappearFlag, bool ignoreFlags = false, int iconId = -1, List<int> otherPlaceNameIds = null)
         {
             rold ??= game.Params["WorldMapPointParam"][85495300];
             PARAM.Row row = game.AddRow("WorldMapPointParam", rowStart++);
@@ -1518,11 +1521,16 @@ namespace RandomizerCommon
             row["textId3"].Value = placeNameId;
             row["textEnableFlagId3"].Value = appearFlag;
             row["textDisableFlagId3"].Value = disappearFlag;
-            if (placeNameId2 > 0)
+            if (otherPlaceNameIds != null)
             {
-                row["textId4"].Value = placeNameId2;
-                row["textEnableFlagId4"].Value = appearFlag;
-                row["textDisableFlagId4"].Value = disappearFlag;
+                for (int i = 0; i < otherPlaceNameIds.Count; i++)
+                {
+                    int slot = 4 + i;
+                    if (slot > 8) break;
+                    row[$"textId{slot}"].Value = otherPlaceNameIds[i];
+                    row[$"textEnableFlagId{slot}"].Value = appearFlag;
+                    row[$"textDisableFlagId{slot}"].Value = disappearFlag;
+                }
             }
             if (appearFlag != 6001)
             {
@@ -1547,12 +1555,10 @@ namespace RandomizerCommon
             row["posZ"].Value = pos.Z;
         }
 
-        private record CheckLocation(string Desc, string Area, int IconId, bool Shop, uint Flag);
+        private record CheckLocation(string Area, int IconId, bool Shop, uint Flag, string Desc, List<string> DescTags);
 
         public void AddCheckMarks(PermutationWriter.Result permResult)
         {
-            if (externalPreset == null) return;
-
             // Utilities
             int newPlaceBase = 9504000;
             int getPlaceNameId(string text)
@@ -1561,7 +1567,18 @@ namespace RandomizerCommon
                 messages.SetFMGEntry(game, FMGCategory.Item, "PlaceName", newId, IdentityMessage, text);
                 return newId;
             }
+            int getListPlaceNameId(List<Text> texts)
+            {
+                int newId = newPlaceBase++;
+                foreach ((string lang, FMGDictionary fmgs) in game.AllItemFMGs)
+                {
+                    // Shoddy localization, maybe also contain bad sorting. It is plural rather than singular
+                    fmgs["PlaceName"][newId] = "Location group: " + string.Join(", ", texts.Select(t => messages.Get(lang, t)).OrderBy(x => x));
+                }
+                return newId;
+            }
             uint markFlagBase = 1032490000;
+            uint markFlagMax = 1032492000;
             int markEventBase = 1932490000;
             Dictionary<uint, List<uint>> customMerchantFlags = new()
             {
@@ -1577,6 +1594,7 @@ namespace RandomizerCommon
                 // The flags are also not stable at all across runs, but should require changing fundamental settings to change
                 string map = game.GetEventMap(entity.MapName, entity.Name);
                 uint flag = markFlagBase++;
+                if (flag >= markFlagMax) throw new Exception("Ran out of flags for hint markers for important locations");
                 List<string> commands = new()
                 {
                     $"EndIfEventFlag(EventEndType.End, ON, TargetEventFlagType.EventFlag, {flag})",
@@ -1599,40 +1617,16 @@ namespace RandomizerCommon
                 events.AddSimpleEvent(game.Emevds[map], markEventBase++, commands);
                 return flag;
             }
-            Regex apDescRe = new Regex(@"^([^:]*): (.*?) - (.*)");
-            string deitem(string desc)
-            {
-                Match match = apDescRe.Match(desc);
-                if (!match.Success)
-                {
-                    Warn($"Unrecognized AP item description: {desc}");
-                }
-                string area = match.Groups[1].Value;
-                string item = match.Groups[2].Value;
-                string text = match.Groups[3].Value;
-                string prefix = "";
-                // Hardcode for some hard-to-read locations, TODO standardize those locations
-                if (item != null && item.StartsWith("Map:") && !text.Contains("map"))
-                {
-                    prefix = "map pillar ";
-                }
-                return $"{area}: {prefix}{text}";
-            }
-
-            // Currently, only works with external priority locations. TODO work for important locations
             SortedDictionary<Entity, List<CheckLocation>> priorityByEntity = new();
-            foreach ((long id, LocalLocation loc) in externalPreset.LocalLocations)
+            void addLocationHint(LocationScope locScope, string locDesc, List<string> descTags = null)
             {
-                if (loc.Key == null) continue;
-                if (!loc.Priority) continue;
-                LocationScope locScope = loc.Key.Scope;
                 Entity entity = GetLocationEntity(locScope);
                 if (entity == null)
                 {
-                    Warn($"No entity found for priority location {locScope} - {loc.Desc}");
-                    continue;
+                    Warn($"No entity found for priority location {locScope} - {locDesc}");
+                    return;
                 }
-                if (entity.MapName == "m11_10_00_00") continue;
+                if (entity.MapName == "m11_10_00_00") return;
                 SlotAnnotation slotAnn = ann.Slots[locScope];
                 AreaAnnotation areaAnn = ann.Areas[slotAnn.Area];
                 bool shop = locScope.OnlyShops;
@@ -1662,8 +1656,8 @@ namespace RandomizerCommon
                     }
                     else if (entity.EntityID <= 0)
                     {
-                        Warn($"No entity id for shop at {locScope} - {loc.Desc}");
-                        continue;
+                        Warn($"No entity id for shop at {locScope} - {locDesc}");
+                        return;
                     }
                 }
                 else if (locScope.Type == ScopeType.Event)
@@ -1677,10 +1671,59 @@ namespace RandomizerCommon
                 }
                 else
                 {
-                    Warn($"No flag to add marker for priority location {locScope} - {loc.Desc}");
-                    continue;
+                    Warn($"No flag to add marker for priority location {locScope} - {locDesc}");
+                    return;
                 }
-                AddMulti(priorityByEntity, entity, new CheckLocation(deitem(loc.Desc), areaAnn.Text, iconId, shop, flag));
+                AddMulti(priorityByEntity, entity, new CheckLocation(areaAnn.Text, iconId, shop, flag, locDesc, descTags));
+            }
+            if (externalPreset == null)
+            {
+                if (ann.KeyTags.Count == 0) return;
+                // Hardcoding for how gaol keys are handled
+                List<ItemKey> excludeNorandomChecks = new() { new ItemKey(ItemType.Goods, 2008005), new ItemKey(ItemType.Goods, 2008006) };
+                // Similar filter as GetUniqueCounts
+                foreach ((LocationScope locScope, List<ItemLocKey> locKeys) in data.Locations)
+                {
+                    if (!ann.Slots.TryGetValue(locScope, out SlotAnnotation slotAnn) || locScope.Type == ScopeType.Model || locScope.UniqueID <= 0)
+                    {
+                        continue;
+                    }
+                    if (slotAnn.HasAnyTags(ann.NoKeyTags) || !slotAnn.HasAnyTags(ann.KeyTags)) continue;
+                    ItemLocKey excludeLoc = locKeys.Find(k => excludeNorandomChecks.Contains(k.Item));
+                    if (excludeLoc != null && ann.NorandomItems.Contains(excludeLoc.Item)) continue;
+                    string desc = slotAnn.Text.Contains("aaaa") ? null : slotAnn.Text;
+                    List<string> knownTags = slotAnn.TagList.Intersect(ann.KeyTags).Intersect(ItemPreset.RequirableTags).ToList();
+                    addLocationHint(locScope, desc, knownTags);
+                }
+            }
+            else
+            {
+                Regex apDescRe = new Regex(@"^([^:]*): (.*?) - (.*)");
+                string deitem(string desc)
+                {
+                    Match match = apDescRe.Match(desc);
+                    if (!match.Success)
+                    {
+                        Warn($"Unrecognized AP item description: {desc}");
+                    }
+                    string area = match.Groups[1].Value;
+                    string item = match.Groups[2].Value;
+                    string text = match.Groups[3].Value;
+                    string prefix = "";
+                    // Hardcode for some hard-to-read locations, TODO standardize those locations
+                    if (item != null && item.StartsWith("Map:") && !text.Contains("map"))
+                    {
+                        prefix = "map pillar ";
+                    }
+                    return $"{area}: {prefix}{text}";
+                }
+                foreach ((long id, LocalLocation loc) in externalPreset.LocalLocations)
+                {
+                    if (loc.Key == null) continue;
+                    if (!loc.Priority) continue;
+                    LocationScope locScope = loc.Key.Scope;
+                    addLocationHint(locScope, deitem(loc.Desc));
+                }
             }
             if (priorityByEntity.Count == 0)
             {
@@ -1698,7 +1741,22 @@ namespace RandomizerCommon
                 }
 #endif
                 CheckLocation loc = locs.Last();
-                int locNameId = getPlaceNameId(loc.Desc);
+                string desc = loc.Desc;
+                List<int> locNameIds = null;
+                if (loc.Desc != null)
+                {
+                    // TODO: Auto line break, to 3+ lines? This cuts off many descriptions, especially non-AP ones.
+                    locNameIds = SplitMarkerLines(loc.Desc).Select(getPlaceNameId).ToList();
+                }
+                else if (loc.DescTags != null)
+                {
+                    List<Text> descMsgs = loc.DescTags.Select(t => ItemPreset.LocationGroupNames.GetValueOrDefault(t)).Where(t => t != null).ToList();
+                    if (descMsgs.Count > 0)
+                    {
+                        // This could also be one per line. Not very common in any case
+                        locNameIds = new() { getListPlaceNameId(descMsgs) };
+                    }
+                }
                 int areaNameId = getPlaceNameId(loc.Area);
                 uint checkFlag = loc.Flag;
                 if (checkFlag == 0 && loc.Shop && entity.EntityID > 0)
@@ -1709,7 +1767,7 @@ namespace RandomizerCommon
                 {
                     Warn($"No item acquisition flag found for marker {entity} - {loc.Desc}");
                 }
-                AddConditionalMark(areaNameId, entity.MapName, (Vector3)entity.Position, 6001, checkFlag, iconId: loc.IconId, placeNameId2: locNameId);
+                AddConditionalMark(areaNameId, entity.MapName, (Vector3)entity.Position, 6001, checkFlag, iconId: loc.IconId, otherPlaceNameIds: locNameIds);
             }
             game.Params["WorldMapPointParam"].Rows = game.Params["WorldMapPointParam"].Rows.OrderBy(r => r.ID / 1000 == 85606 ? 0 : 1).ToList();
         }
@@ -1792,6 +1850,32 @@ namespace RandomizerCommon
                 }
             }
             return uniqueEntity?.Position is null ? null : uniqueEntity;
+        }
+
+        // Similar logic as CharacterWriter, but straight split instead of nested. MeasureText should live somewhere else?
+        public static List<string> SplitMarkerLines(string text)
+        {
+            int sizeLimit = 250;
+            if (CharacterWriter.MeasureText == null)
+            {
+                throw new Exception("Replace winforms :'(");
+            }
+            Font f = new Font("Times New Roman", 12);
+            List<string> cand = new() { "" };
+            foreach (string token in text.Split(' ').Select((s, i) => (i == 0 ? "" : " ") + s))
+            {
+                string lastLine = cand[cand.Count - 1];
+                string addedLine = (lastLine + token).Trim(' ');
+                if (CharacterWriter.MeasureText(addedLine, f) < sizeLimit)
+                {
+                    cand[cand.Count - 1] = addedLine;
+                }
+                else
+                {
+                    cand.Add(token.Trim(' '));
+                }
+            }
+            return cand;
         }
 
         internal void AnalyzeMapPoints()

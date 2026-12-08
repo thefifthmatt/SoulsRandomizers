@@ -67,8 +67,8 @@ namespace RandomizerCommon
             }
         }
 
-        private SortedDictionary<string, bool> opt = new SortedDictionary<string, bool>();
-        private SortedDictionary<string, string> str = new SortedDictionary<string, string>();
+        private SortedDictionary<string, bool> opt = new SortedDictionary<string, bool>(StringComparer.InvariantCulture);
+        private SortedDictionary<string, string> str = new SortedDictionary<string, string>(StringComparer.InvariantCulture);
         private int difficulty;
 
         public RandomizerOptions Copy()
@@ -77,8 +77,8 @@ namespace RandomizerCommon
             // TODO: It now copies these things, verify all call sites.
             return new RandomizerOptions(Game)
             {
-                opt = new SortedDictionary<string, bool>(opt),
-                str = new SortedDictionary<string, string>(str),
+                opt = new SortedDictionary<string, bool>(opt, StringComparer.InvariantCulture),
+                str = new SortedDictionary<string, string>(str, StringComparer.InvariantCulture),
                 difficulty = difficulty,
                 Seed = Seed,
                 Seed2 = Seed2,
@@ -87,7 +87,7 @@ namespace RandomizerCommon
             };
         }
 
-        public static readonly int EldenRingVersion = 16;
+        public static readonly int EldenRingVersion = 17;
         public static readonly int NightreignVersion = 2;
         public static readonly int DS3Version = 6;
         public static readonly int DS1Version = 2;
@@ -278,6 +278,8 @@ namespace RandomizerCommon
             public static readonly IntOpt PlayerLevel = new IntOpt("playerlevel", 0, 200);
             public static readonly IntOpt Messmershard = new IntOpt("messmershard", 1, 20, 1);
             public static readonly IntOpt Shardreq = new IntOpt("shardreq", 0, 20);
+            // Testing
+            public static readonly IntOpt Tests = new IntOpt("tests", 0, 1000000000, 1000);
         };
 
         public bool GetInt(IntOpt intOpt, out int val)
@@ -452,12 +454,12 @@ namespace RandomizerCommon
         // Boolean options which apply (not mapped options)
         public SortedSet<string> GetLogicOptions()
         {
-            return new SortedSet<string>(opt.Where(e => e.Value && !logiclessOptions.Contains(e.Key)).Select(e => e.Key));
+            return new SortedSet<string>(opt.Where(e => e.Value && !logiclessOptions.Contains(e.Key)).Select(e => e.Key), StringComparer.InvariantCulture);
         }
 
         public SortedSet<string> GetOptions()
         {
-            return new SortedSet<string>(opt.Where(e => e.Value).Select(e => e.Key));
+            return new SortedSet<string>(opt.Where(e => e.Value).Select(e => e.Key), StringComparer.InvariantCulture);
         }
 
         public string ConfigString(bool includeSeed = false, bool includePreset = false, bool onlyLogic = true)

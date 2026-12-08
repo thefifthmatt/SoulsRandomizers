@@ -35,7 +35,7 @@ namespace RandomizerCommon.Localization
 #if DEBUG
         public static List<Type> AvaloniaMessageTypes =
         [
-            typeof(DllViewModel), typeof(HelperViewModel), typeof(MergeModViewModel), typeof(OptionsViewModel),
+            typeof(DllViewModel), typeof(HelperViewModel), typeof(MergeModViewModel), typeof(OptionsViewModel), typeof(KeyItemStatsViewModel),
             typeof(ItemPresetViewModel), typeof(ItemPanelViewModel),
             typeof(EnemyPresetViewModel), typeof(EnemyPanelViewModel),
         ];

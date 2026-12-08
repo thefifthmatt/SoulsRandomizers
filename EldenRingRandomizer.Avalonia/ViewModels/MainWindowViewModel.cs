@@ -139,6 +139,8 @@ namespace EldenRingRandomizer.ViewModels
         private bool _mats;
         [Reactive]
         private bool _copydrops;
+        [Reactive]
+        private bool _stable;
 
         // Currently Archipelago-only options, to be added to normal runs at some point
         [Reactive]
@@ -345,6 +347,8 @@ namespace EldenRingRandomizer.ViewModels
         [Reactive]
         private bool _sombermode;
         [Reactive]
+        private bool _ainselfast;
+        [Reactive]
         private bool _snowfast;
 
         [Reactive]
@@ -476,8 +480,9 @@ namespace EldenRingRandomizer.ViewModels
         public Interaction<EnemyPresetViewModel, EnemyPreset?> ShowEnemyPreset { get; } = new();
         public Interaction<LoadArchipelagoViewModel, ArchipelagoData?> ShowLoadArchipelago { get; } = new();
         public Interaction<Unit, Unit?> ShowHelperWindow { get; } = new();
+        public Interaction<KeyItemStatsViewModel, Unit?> ShowKeyItemStatsWindow { get; } = new();
 
-        private readonly string DefaultOpts = "allmaps bossbgm changestats crashfix dlc dlcblessing dlckeysilo earlylegacy editnames enemy item mats phasehp raceloc_health raceloc_scadu raceloc_shops racemode_health racemode_key racemode_scadu racemode_upgrades scale spellshops weaponprogression bias:20";
+        private readonly string DefaultOpts = "allmaps bossbgm changestats crashfix dlc dlcblessing dlckeysilo earlylegacy editnames enemy helper item mats phasehp raceloc_health raceloc_scadu raceloc_shops racemode_health racemode_key racemode_scadu racemode_upgrades scale spellshops weaponprogression bias:20";
 
         public MainWindowViewModel()
         {
@@ -558,6 +563,7 @@ namespace EldenRingRandomizer.ViewModels
                 this.WhenAnyValue(x => x.Weaponprogression).Select(_ => Unit.Default),
                 this.WhenAnyValue(x => x.Mats).Select(_ => Unit.Default),
                 this.WhenAnyValue(x => x.Copydrops).Select(_ => Unit.Default),
+                this.WhenAnyValue(x => x.Stable).Select(_ => Unit.Default),
                 this.WhenAnyValue(x => x.Stoneswordregion).Select(_ => Unit.Default),
                 this.WhenAnyValue(x => x.Stoneswordall).Select(_ => Unit.Default),
                 this.WhenAnyValue(x => x.Regionlock).Select(_ => Unit.Default),
@@ -650,6 +656,7 @@ namespace EldenRingRandomizer.ViewModels
                 this.WhenAnyValue(x => x.Nerfmalenia).Select(_ => Unit.Default),
                 this.WhenAnyValue(x => x.Nerfgargoyles).Select(_ => Unit.Default),
                 this.WhenAnyValue(x => x.Sombermode).Select(_ => Unit.Default),
+                this.WhenAnyValue(x => x.Ainselfast).Select(_ => Unit.Default),
                 this.WhenAnyValue(x => x.Snowfast).Select(_ => Unit.Default),
                 this.WhenAnyValue(x => x.Crashfix).Select(_ => Unit.Default),
                 this.WhenAnyValue(x => x.Helper).Select(_ => Unit.Default),
@@ -911,6 +918,10 @@ namespace EldenRingRandomizer.ViewModels
             // For now, don't validate much
             RandomizerOptions opt = RandomizerOptions.Parse(optStr.Split(' '), FromGame.ER);
             // Version migration logic goes here, last done for crashfix in v14
+            if (opt.StoredVersion < 17)
+            {
+                opt["helper"] = true;
+            }
             if (opt.Seed != 0)
             {
                 RunSeed = opt.Seed;
@@ -963,6 +974,7 @@ namespace EldenRingRandomizer.ViewModels
             Weaponprogression = opt["weaponprogression"];
             Mats = opt["mats"];
             Copydrops = opt["copydrops"];
+            Stable = opt["stable"];
             // TODO: Implement elsewhere
 #if ARCHIPELAGO
             Stoneswordregion = opt["stoneswordregion"];
@@ -997,7 +1009,7 @@ namespace EldenRingRandomizer.ViewModels
             Enddlc = opt["enddlc"];
             End_default = !opt["endbase"] && !opt["enddlc"];
             Bosslock = opt["bosslock"];
-            Rykardlock = opt["rykardlock"];
+            // Rykardlock = opt["rykardlock"];
             Dlckeysilo = opt["dlckeysilo"];
             Gaolkeys = opt["gaolkeys"];
             Messmershard_default = opt.GetInt(RandomizerOptions.IntOpt.Messmershard, out int messmerShards);
@@ -1070,6 +1082,7 @@ namespace EldenRingRandomizer.ViewModels
             Nerfmalenia = opt["nerfmalenia"];
             Nerfgargoyles = opt["nerfgargoyles"];
             Sombermode = opt["sombermode"];
+            Ainselfast = opt["ainselfast"];
             Snowfast = opt["snowfast"];
             Crashfix = opt["crashfix"];
             Helper = opt["helper"];
@@ -1111,6 +1124,8 @@ namespace EldenRingRandomizer.ViewModels
             opt["weaponprogression"] = Weaponprogression;
             opt["mats"] = Mats;
             opt["copydrops"] = Copydrops;
+            opt["stable"] = Stable;
+#if ARCHIPELAGO
             opt["stoneswordregion"] = Stoneswordregion;
             opt["stoneswordall"] = Stoneswordall;
             opt["regionlock"] = Regionlock;
@@ -1118,6 +1133,7 @@ namespace EldenRingRandomizer.ViewModels
             opt["springsanity"] = Springsanity;
             opt["traps"] = Traps;
             opt["invertautohunt"] = Invertautohunt;
+#endif
             opt["customitem"] = Customitem;
             // Logic
             opt.SetNonDefaultInt(RandomizerOptions.IntOpt.RunesEnd, Runes_end);
@@ -1141,7 +1157,7 @@ namespace EldenRingRandomizer.ViewModels
             opt["endbase"] = Endbase;
             opt["enddlc"] = Enddlc;
             opt["bosslock"] = Bosslock;
-            opt["rykardlock"] = Rykardlock;
+            // opt["rykardlock"] = Rykardlock;
             opt["dlckeysilo"] = Dlckeysilo;
             opt["gaolkeys"] = Gaolkeys;
             if (Messmershard_default)
@@ -1202,6 +1218,7 @@ namespace EldenRingRandomizer.ViewModels
             opt["nerfmalenia"] = Nerfmalenia;
             opt["nerfgargoyles"] = Nerfgargoyles;
             opt["sombermode"] = Sombermode;
+            opt["ainselfast"] = Ainselfast;
             opt["snowfast"] = Snowfast;
             opt["crashfix"] = Crashfix;
             opt["helper"] = Helper;
@@ -1576,9 +1593,17 @@ namespace EldenRingRandomizer.ViewModels
             "Done! Hints and spoilers in spoiler_logs directory as {0} - Restart your game!!",
             "EldenForm_runSuccess");
         [Localize]
+        private static readonly Text runSuccessResultsStatus = new Text(
+            "Done! Results in spoiler_logs directory as {0}",
+            "EldenForm_runSuccessResults");
+        [Localize]
         private static readonly Text runError = new Text(
             "Error encountered: {0}\nIt may work to try again with a different seed. See most recent file in spoiler_logs directory for the full error.",
             "EldenForm_runError");
+        [Localize]
+        private static readonly Text runErrorHelper = new Text(
+            "Error: RandomizerHelper in Misc Options must be enabled with these settings",
+            "EldenForm_runErrorHelper");
         [Localize]
         private static readonly Text runExtractWarningTitle = new Text(
             "Unexpected game files",
@@ -1597,7 +1622,7 @@ namespace EldenRingRandomizer.ViewModels
             "EldenForm_runErrorStatus");
 
         [ReactiveCommand]
-        public async void Randomize()
+        public async void Randomize(int? statsCount = null)
         {
             if (Working) return;
             if (!DoBasicCheck(out string err))
@@ -1608,9 +1633,7 @@ namespace EldenRingRandomizer.ViewModels
             }
             if (!Helper && (Traps || Markchecks))
             {
-                // TODO Localize
-                err = "RandomizerHelper in Misc Options must be enabled with these settings";
-                SetError(err);
+                SetError(messages.Get(runErrorHelper));
                 SetStatus(messages.Get(runErrorGeneric), failure: true);
                 return;
             }
@@ -1663,6 +1686,12 @@ namespace EldenRingRandomizer.ViewModels
             RandomizerOptions rand = OptionsWithSeed();
             RandomizerOptions.SaveOptions(rand);
 
+            if (statsCount is int testCount)
+            {
+                rand["keyitemstats"] = true;
+                rand.SetInt(RandomizerOptions.IntOpt.Tests, testCount);
+            }
+
             // Bunch of Archipelago settings validation. Not sure how this will work in the long term.
             string? apConfigPath = null;
             string? savefile = null;
@@ -1706,11 +1735,12 @@ namespace EldenRingRandomizer.ViewModels
                 string seedStr = $"{rand.Seed}{seed2}";
                 string timeStr = DateTime.Now.ToString("yyyy-MM-dd_HH.mm.ss");
                 string hashStr = rand.ConfigHash();
-                string runId = $"{timeStr}_log_{seedStr}_{hashStr}.txt";
+                string logType = statsCount is null ? "log" : "stats";
+                string runId = $"{timeStr}_{logType}_{seedStr}_{hashStr}.txt";
                 string displayFile = runId;
                 if (Hideseed)
                 {
-                    displayFile = $"{timeStr}_log_{Regex.Replace(seedStr, @"\d", "?")}_{hashStr}.txt";
+                    displayFile = $"{timeStr}_{logType}_{Regex.Replace(seedStr, @"\d", "?")}_{hashStr}.txt";
                 }
                 TextWriter log;
                 try
@@ -1765,7 +1795,14 @@ namespace EldenRingRandomizer.ViewModels
             {
                 if (error == null)
                 {
-                    SetStatus(messages.Get(runSuccessStatus, displayFile), success: true);
+                    if (statsCount is null)
+                    {
+                        SetStatus(messages.Get(runSuccessStatus, displayFile), success: true);
+                    }
+                    else
+                    {
+                        SetStatus(messages.Get(runSuccessResultsStatus, displayFile), success: true);
+                    }
                 }
                 else
                 {
@@ -1805,7 +1842,31 @@ namespace EldenRingRandomizer.ViewModels
             Working = false;
             Collect = true;
         }
-        
+
+        [ReactiveCommand]
+        public async void KeyItemStats()
+        {
+            KeyItemStatsViewModel stats = new();
+            Unit? result = await ShowKeyItemStatsWindow.Handle(stats);
+            if (result is null || stats.Tests is not int tests) return;
+            if (!Item || Archipelago)
+            {
+                SetRunError("Error: Item randomizer must be enabled");
+                return;
+            }
+            if (stats.RerollSeed)
+            {
+                RerollSeed = true;
+            }
+            Randomize(statsCount: tests);
+        }
+
+        private void SetRunError(string err)
+        {
+            SetError(err);
+            SetStatus(messages.Get(runErrorGeneric), failure: true);
+        }
+
         private void SetStatus(string status, bool success = false, bool failure = false)
         {
             Status = status;

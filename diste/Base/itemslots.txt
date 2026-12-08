@@ -25717,9 +25717,10 @@ Slots:
   - Somber Ancient Dragon Smithing Stone - lot 104110[enemy c3170_9000 (Albinauric Archer - id 1047580705 - [Latenna the Albinauric]) in m60_47_58_00 (Consecrated Snowfield - Apostate Derelict), ESD 228106000, event asset AEG099_990_9001 (Shiny Item - id 1047581701) in m60_47_58_00 (Consecrated Snowfield - Apostate Derelict), event 90005750 in m60_47_58_00] Somber Ancient Dragon Smithing Stone
   - By Apostate Derelict (Consecrated Snowfield) - 26.40 away, 10.98 o'clock, 0.91 height offset
   - By Apostate Derelict (Consecrated Snowfield) - 27.88 away, 10.81 o'clock, 0.91 height offset
-  Text: aaaaaaaaaaaaaaaaa
+  Text: Given by Latenna at the end of her quest by summoning her at Apostate Derelict
+  Comment: Requires summon
   Area: snowfield
-  Tags: missable
+  Tags: missable questreward
 - Key: '604758,0:1047587000::'
   DebugText:
   - Somber Smithing Stone [9] - lot 1047580000[asset AEG099_610_9000 (Corpse) in m60_47_58_00 (Consecrated Snowfield - Apostate Derelict)] Somber Smithing Stone [9]
@@ -28089,8 +28090,8 @@ Slots:
   - Primal Glintstone Blade - lot 1051560900[asset AEG099_630_9000 (Chest - id 1051561900) in m60_51_56_00 (Mountaintops of the Giants - Ancient Snow Valley Ruins, Stargazers' Ruins)] Primal Glintstone Blade
   - By Stargazers' Ruins (Ruins) - 79.77 away, 2.27 o'clock, -9.60 height offset
   Text: aaaaaaaaaaaaaaaaa
-  Comment: Jellyfish quest requirements
   Area: mountaintops
+  QuestReqs: spiritjellyfishashes
   Tags: auto chest missable
 - Key: '605156,3:0000000000:100900:'
   DebugText:

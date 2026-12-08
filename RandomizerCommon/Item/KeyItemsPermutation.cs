@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using static RandomizerCommon.AnnotationData;
 using static RandomizerCommon.LocationData;
 using static RandomizerCommon.Util;
@@ -15,23 +17,24 @@ namespace RandomizerCommon
         private bool explain;
 
         private bool dummyPlacement;
+        private bool keyStats;
 
         // Initial state
-        private SortedSet<string> areas = new();
+        private readonly SortedSet<string> areas = new(StringComparer.InvariantCulture);
         // Mapping from areas to equivalent other areas. TODO still look into if these should be different
-        private Dictionary<string, HashSet<string>> combinedWeights = new();
+        private readonly Dictionary<string, HashSet<string>> combinedWeights = new();
         // Mapping from areas to equivalent areas for the purpose of logic selection
         // This was added in advance of making many little areas in Elden Ring, but only for certain options
         // At some point, this routine should select individual locations, and locations should be allowed to have individual rules.
-        private Dictionary<string, HashSet<string>> combinedKeyAreas = new();
+        private readonly Dictionary<string, HashSet<string>> combinedKeyAreas = new();
         // Mapping from areas to other areas in the same silo
-        private Dictionary<string, List<string>> areaSilos = new();
-        private HashSet<string> unusedAreas = new();
-        private SortedSet<string> items = new();
+        private readonly Dictionary<string, List<string>> areaSilos = new();
+        private readonly HashSet<string> unusedAreas = new();
+        private readonly SortedSet<string> items = new(StringComparer.InvariantCulture);
         // Built up over item assignment
-        private SortedDictionary<string, Node> nodes = new();
-        private Dictionary<string, HashSet<string>> loops = new();
-        private Dictionary<string, HashSet<string>> itemEvents = new();
+        private readonly SortedDictionary<string, Node> nodes = new(StringComparer.InvariantCulture);
+        private readonly Dictionary<string, HashSet<string>> loops = new();
+        private readonly Dictionary<string, HashSet<string>> itemEvents = new();
 
         public KeyItemsPermutation(RandomizerOptions opt, LocationData data, AnnotationData ann, bool explain)
         {
@@ -41,6 +44,7 @@ namespace RandomizerCommon
 
             // TODO: Use ExternalItemPreset here
             dummyPlacement = opt["archipelago"];
+            keyStats = opt["keyitemstats"];
 
             Dictionary<string, Expr> configExprs = new(ann.DefaultConfigExprs);
             foreach ((string name, bool value) in ann.GetConfig(opt.GetLogicOptions()))
@@ -704,18 +708,21 @@ namespace RandomizerCommon
 
                 ret.Priority.Add(itemKey);
                 HashSet<string> selectedAreas = new() { selected };
+                if (combinedKeyAreas.TryGetValue(selected, out HashSet<string> keyBased))
+                {
+                    selectedAreas.UnionWith(keyBased);
+                }
                 // Areas should include events there. Except for bell charm being dropped by chained ogre, if that option is enabled
                 // todo: check this works okay with racemode key items, and nothing else randomized.
                 if (!(item == "younglordsbellcharm" && opt["earlyhirata"]))
                 {
-                    if (ann.AreaEvents.TryGetValue(selected, out List<string> events))
+                    foreach (string selectedArea in selectedAreas.ToList())
                     {
-                        selectedAreas.UnionWith(events);
+                        if (ann.AreaEvents.TryGetValue(selectedArea, out List<string> events))
+                        {
+                            selectedAreas.UnionWith(events);
+                        }
                     }
-                }
-                if (combinedKeyAreas.TryGetValue(selected, out HashSet<string> keyBased))
-                {
-                    selectedAreas.UnionWith(keyBased);
                 }
                 ret.Assign[item] = selectedAreas;
 #if DEBUG
@@ -862,9 +869,15 @@ namespace RandomizerCommon
                 }
             }
 
+            if (keyStats)
+            {
+                // Nothing past this should be needed for stats probably
+                return ret;
+            }
+
             // Quest time
             // The main difficult part is determining the effective area of locations. That requires assigning quest items to a location.
-            SortedSet<string> questItems = new SortedSet<string>();
+            SortedSet<string> questItems = new SortedSet<string>(StringComparer.InvariantCulture);
             // Dictionary for quest item -> area requiring quest item -> # of slots requiring quest item in that area. Used to customize eligible slots for placing the quest item.
             Dictionary<string, Dictionary<string, int>> questItemAreaSlots = new Dictionary<string, Dictionary<string, int>>();
             // TODO: Check that this works with ashes chaining - slot can't have ashes which transitively requires that slot.
@@ -1098,7 +1111,10 @@ namespace RandomizerCommon
                 {
                     if (simplifiedReqs[name] == null)
                     {
-                        Console.WriteLine($"Path: {string.Join(",", path)}\nLoops: {string.Join("", loops.Select(e => $"\n- {e.Key}: " + string.Join(",", e.Value)))}");
+                        if (!keyStats)
+                        {
+                            Console.WriteLine($"Path: {string.Join(",", path)}\nLoops: {string.Join("", loops.Select(e => $"\n- {e.Key}: " + string.Join(",", e.Value)))}");
+                        }
                         throw new Exception($"Internal error: loop detection failed on {name}");
                     }
                     return simplifiedReqs[name];
@@ -1171,93 +1187,154 @@ namespace RandomizerCommon
 
         }
 
-        internal static void DumpStats(RandomizerOptions options, GameData game, LocationData data, AnnotationData ann, int baseSeed)
+        private record AreaGroupInfo(string Area, int Checks, (string, int) Order);
+
+        public record Stats(RandomizerOptions options, GameData game, LocationData data, AnnotationData ann)
         {
-            Random seedRandom = new Random(baseSeed);
-            SortedDictionary<string, List<int>> areaCount = new();
-            List<string[]> groupings = new()
+            public void DumpStats(int tests = 1000, Action<int> countAction = null)
             {
-                new[]{ "academy", "academy_chest", "academy_courtyard" },
-                new[]{ "caelid", "dragonbarrow" },
-                new[]{ "volcano", "volcano_temple", "volcano_town" },
-                new[]{ "leyndell_erdtree", "leyndell_throne" },
-                new[]{ "limgrave", "peninsula" },
-                new[]{ "stormhill", "stormveil_start", "stormveil" },
-                new[]{ "siofra_nokronbank", "siofra_nokron" },
-            };
-            List<string> lateAreas = new()
-            {
-                "mountaintops", "haligtree", "haligtree", "mohgwyn", "farumazula", "leyndell2",
-            };
-            int fail = 0;
-            int tests = 10_000;
-            string pct(int val) => $"{100.0 * val / tests:0.00}%";
-            for (int i = 0; i < tests; i++)
-            {
-                int seed = seedRandom.Next();
-                Random random = new Random(seed);
-                KeyItemsPermutation keyItems = new KeyItemsPermutation(options, data, ann, false);
-                Assignment assign;
-                try
+                Random seedRandom = new Random((int)options.Seed);
+                // item -> area -> count
+                Dictionary<string, Dictionary<string, List<int>>> areaCount = new();
+                HashSet<ItemKey> keyItemGroup = new(ann.ItemGroups["keyitems"]);
+                Dictionary<string, int> areaOrder = ann.Areas.Keys.Select((x, i) => (x, i)).ToDictionary(e => e.Item1, e => e.Item2);
+                List<string> errors = new();
+                Dictionary<string, AreaGroupInfo> areaGroupInfo = new();
+                Dictionary<string, int> keyCounts = new();
+                KeyItemsPermutation baseKeyItems = new KeyItemsPermutation(options, data, ann, false);
+                foreach (Node node in baseKeyItems.nodes.Values)
                 {
-                    assign = keyItems.AssignItems(random, options, null);
+                    int count = node.KeyCount;
+                    if (count == 0 || !ann.Areas.TryGetValue(node.Name, out AreaAnnotation areaAnn)) continue;
+                    AddCount(keyCounts, areaAnn.Name, count);
                 }
-                catch (Exception)
+                int done = 0;
+                void logDone()
                 {
-                    fail++;
-                    continue;
+                    // Not entirely race condition free but good enough
+                    Interlocked.Increment(ref done);
+                    countAction?.Invoke(done);
                 }
-                Dictionary<string, int> localCount = new();
-                bool medal = false;
-                bool mohgwyn = false;
-                foreach (string configName in assign.Assign.Keys)
+                int fail = 0;
+                Console.WriteLine();
+                Console.WriteLine($"Running {tests} seeds to test item placement");
+                Console.WriteLine();
+                Console.WriteLine(@"This counts in what % of seeds a major key item is placed in a group of logical areas.
+Placement of key items into specific locations is done in a later pass, which is affected by key item spread weight in bias.
+For Great Runes specifically, even at 0% bias, they are slightly more likely to show up later on because other key items with earlier locks are slightly more likely to take earlier spots.
+With key item placement before v0.13, there is also a known issue where late locations get extra weight even at 0% bias.");
+                // for (int i = 0; i < tests; i++)
+                Parallel.For(0, tests, _ =>
                 {
-                    ItemKey item = ann.Items[configName];
-                    string name = game.Name(item);
-                    List<string> areas = assign.Assign[configName].OrderBy(x => (!ann.Areas.ContainsKey(x), x)).ToList();
-                    List<string> keys = new();
-                    if (options["dlcstats"])
+                    int seed;
+                    lock (seedRandom)
                     {
-                        if (name != "Messmer's Kindling") continue;
-                        // if (name != "O Mother") continue;
-                        // keys.Add(string.Join(",", areas));
-                        keys.Add(ann.Areas[areas[0]].Text);
+                        seed = seedRandom.Next();
                     }
-                    else
+                    Random random = new Random(seed);
+                    KeyItemsPermutation keyItems = new KeyItemsPermutation(options, data, ann, false);
+                    Assignment assign;
+                    try
                     {
-                        if (name.StartsWith("Pureblood"))
+                        assign = keyItems.AssignItems(random, options, null);
+                    }
+                    catch (Exception e)
+                    {
+                        // Usually "Ran out of space to add", or loop
+                        Interlocked.Increment(ref fail);
+                        lock (errors)
                         {
-                            if (!areas.Any(a => lateAreas.Any(l => a.StartsWith(l)))) medal = true;
+                            errors.Add(e.Message);
                         }
-                        if (!name.Contains("Great Rune")) continue;
-                        mohgwyn |= areas.Contains("mohgwyn");
-                        string[] g = groupings.Find(g => g.Intersect(areas).Count() > 0);
-                        if (g != null) keys.Add(string.Join(",", g) + "**");
-                        keys.Add(string.Join(",", areas));
+                        logDone();
+                        return;
                     }
-                    foreach (string key in keys)
+                    // item -> area -> count
+                    Dictionary<string, Dictionary<string, int>> localCount = new();
+                    foreach (string configName in assign.Assign.Keys)
                     {
-                        string area = key;
-                        // area = area.Split('_')[0];
-                        if (!localCount.ContainsKey(area)) localCount[area] = 0;
-                        localCount[area]++;
+                        ItemKey item = ann.Items[configName];
+                        if (!keyItemGroup.Contains(item)) continue;
+                        string name = game.Name(item);
+                        if (name.Contains("Great Rune"))
+                        {
+                            name = "Great Rune";
+                        }
+                        List<string> areas = assign.Assign[configName].Where(x => ann.Areas.ContainsKey(x)).OrderBy(x => areaOrder.GetValueOrDefault(x, 999)).ToList();
+                        string key = string.Join(',', areas);
+                        string areaText = ann.Areas[areas[0]].Text;
+                        lock (areaGroupInfo)
+                        {
+                            if (!areaGroupInfo.ContainsKey(key))
+                            {
+                                int areaSum = areas.Select(a => keyCounts.GetValueOrDefault(a)).Sum();
+                                int earliestOrder = areaOrder.GetValueOrDefault(areas[0], 999);
+                                areaGroupInfo[key] = new AreaGroupInfo(areaText, areaSum, (areaText, earliestOrder));
+                            }
+                            if (!areaGroupInfo.ContainsKey(areaText))
+                            {
+                                areaGroupInfo[areaText] = new AreaGroupInfo(areaText, -1, (areaText, 9999));
+                            }
+                        }
+                        AddCountNest(localCount, name, key);
+                        AddCountNest(localCount, name, areaText);
+                    }
+                    lock (areaCount)
+                    {
+                        foreach ((string item, Dictionary<string, int> itemCount) in localCount)
+                        {
+                            foreach ((string area, int count) in itemCount)
+                            {
+                                AddMultiNest(areaCount, item, area, count);
+                            }
+                        }
+                    }
+                    logDone();
+                });
+                Console.WriteLine();
+                Console.WriteLine($"{fail}/{tests} failures (excluded from stats)");
+                foreach (var g in errors.GroupBy(x => x).OrderByDescending(g => g.Count()))
+                {
+                    Console.WriteLine($"{g.Count()}: {g.Key}");
+                }
+                if (fail == tests) return;
+                string pct(int val) => $"{100.0 * val / (tests - fail):0.00}%";
+                // string obj = options["dlcstats"] ? "shard" : "GR";
+                Dictionary<string, int> itemOrder = new()
+                {
+                    ["Great Rune"] = 2,
+                    ["Messmer's Kindling"] = 1,
+                };
+                string plural(int count, string word, string word2 = null) => count == 1 ? $"1 {word}" : (word2 == null ? $"{count} {word}s" : $"{count} {word2}");
+                foreach ((string item, Dictionary<string, List<int>> itemCount) in areaCount.OrderBy(e => (-itemOrder.GetValueOrDefault(e.Key), e.Key)))
+                {
+                    Console.WriteLine();
+                    Console.WriteLine();
+                    Console.WriteLine($"--- {item}");
+                    foreach ((string areas, List<int> counts) in itemCount.OrderBy(e => areaGroupInfo.GetValueOrDefault(e.Key)?.Order))
+                    {
+                        string infoText = $"{areas}: ";
+                        if (areaGroupInfo.TryGetValue(areas, out AreaGroupInfo info))
+                        {
+                            if (info.Checks == -1)
+                            {
+                                if (itemCount.Count(e => areaGroupInfo.GetValueOrDefault(e.Key)?.Area == info.Area) == 2) continue;
+                                infoText = $"{info.Area} (total): ";
+                            }
+                            else
+                            {
+                                infoText = $"{info.Area} ({areas}): {plural(info.Checks, "check")}, ";
+                            }
+                        }
+                        string countInfo = "";
+                        if (counts.Any(c => c != 1))
+                        {
+                            countInfo = $" ({string.Join(", ", counts.GroupBy(c => c).OrderBy(g => g.Key).Select(g => $"{g.Key}x in {pct(g.Count())}"))})";
+                        }
+                        Console.WriteLine($"{infoText}{pct(counts.Count)} of seeds{countInfo}");
                     }
                 }
-                if (medal)
-                {
-                    AddMulti(areaCount, "medal", mohgwyn ? 2 : 1);
-                }
-                foreach ((string area, int count) in localCount)
-                {
-                    AddMulti(areaCount, area, count);
-                }
             }
-            string obj = options["dlcstats"] ? "shard" : "GR";
-            foreach (var entry in areaCount)
-            {
-                Console.WriteLine($"{entry.Key}: {string.Join(", ", entry.Value.GroupBy(c => c).OrderByDescending(g => g.Count()).Select(g => $"{g.Key} {obj}{(g.Key == 1 ? "" : "s")} ({pct(g.Count())})"))}, overall {pct(entry.Value.Count)}");
-            }
-            Console.WriteLine($"{fail} failures");
         }
     }
 }

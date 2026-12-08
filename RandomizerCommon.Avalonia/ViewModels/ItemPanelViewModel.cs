@@ -37,6 +37,7 @@ namespace RandomizerCommon.ViewModels
             Bias,
             SharedOptions,
             ItemShards,
+            NewItems,
             // Placement explanation and adding custom
             Placements,
             Placement,
@@ -67,6 +68,7 @@ namespace RandomizerCommon.ViewModels
             [TabType.Bias] = "Bias",
             [TabType.SharedOptions] = "Misc options",
             [TabType.ItemShards] = "Key item shards",
+            [TabType.NewItems] = "New key items",
             [TabType.PremiumGroups] = "Premium locations",
             [TabType.Silos] = "Silos",
             [TabType.AreaSilo] = "DLC silos",
@@ -76,6 +78,7 @@ namespace RandomizerCommon.ViewModels
         {
             [TabType.Overview] = "Custom item placement is an advanced mode for detailed configuration of items and locations. Settings configured in custom item placement won't apply anymore if it's disabled. Select any category on the left to configure placement rules. In some cases, you can add new custom rules under root categories.",
             [TabType.ItemShards] = "When key items are split into shards, you need to acquire shards to use the key. Randomization may fail if there are too many shards and too few key item locations. If that happens, consider allowing multiple key items per location in the Logic tab. If you set 0 required shards, the item is no longer needed.",
+            [TabType.NewItems] = "When enabled, new key items are added to the major key item group, incorporated into logic, and may add or modify in-game barriers. If randomizing DLC is disabled, DLC items are automatically excluded.",
             [TabType.Placements] = "Item placement rules control where individual items can or cannot be placed. If an item is configured in multiple rules, all constraints apply to it at once. It is easily possible to create impossible combinations of rules where there are not enough locations to fit the items, or vice versa, especially if items have separate region constraints. In those cases, the rules may be ignored or cause randomization failures.",
             [TabType.PremiumGroups] = "Premium location rules control which items can be placed in particular locations. Ideally there are many more items than locations per rule. If a location is configured in multiple rules, the only allowed items come from the intersection of those rules. If this leaves no valid items for a location, the rule is ignored and a warning is added to spoiler logs. If there are not enough items for a location, the rules may be ignored. Note that item placement rules take priority over premium locations, so any items which can only appear at specific locations can always be placed there. If an item is already forbidden from appearing in a location, like unmissable items in missable locations or farmable items in guaranteed locations, putting it in a premium rule won't change that.",
             [TabType.Silos] = "Silos change which groups of locations are randomized among themselves. Note some locations are always randomized separately, like item pickups and farmable enemy drops. Within that, locations can be further split up by region with DLC silos. At the same time, locations can be split up based on groups of items. If an item is configured in multiple item silos, it is added to the first applicable silo only.",

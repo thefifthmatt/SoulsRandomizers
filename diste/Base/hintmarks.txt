@@ -377,7 +377,7 @@ Areas:
 - Includes: ainsel_start ainsel_dragonkin ainsel_postdragonkin
   MainBonfire: Ainsel River Well Depths
   Bonfires: Ainsel River; !Astel, Naturalborn of the Void
-  Boss: 12010800
+  Boss: 12010801
 - Includes: liurnia_studyhall liurnia_tower liurnia_tower_inner
   MainBonfire: Study Hall Entrance
   Bonfires: Study Hall Entrance; Liurnia Tower Bridge; Divine Tower of Liurnia

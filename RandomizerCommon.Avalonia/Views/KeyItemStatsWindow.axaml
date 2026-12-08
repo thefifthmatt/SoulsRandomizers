@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:RandomizerCommon.ViewModels"
+        xmlns:loc="using:RandomizerCommon.Localization"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="RandomizerCommon.Views.KeyItemStatsWindow"
+        x:DataType="vm:KeyItemStatsViewModel"
+        WindowStartupLocation="CenterOwner"
+        Width="500" SizeToContent="Height"
+        MinWidth="200" MinHeight="100"
+        Title="{Binding Title^}">
+
+    <Design.DataContext>
+        <vm:KeyItemStatsViewModel/>
+    </Design.DataContext>
+
+    <Window.Styles>
+        <StyleInclude Source="avares://RandomizerCommon.Avalonia/Styles/MainStyles.axaml"/>
+    </Window.Styles>
+
+    <StackPanel Spacing="5" Margin="10">
+        <loc:Message Key="KeyItemStatsForm_explain"
+                     Text="This tool allows running the key item pass in item randomizer many times for the current item options and gathering statistics for which items were placed where. These numbers are written to a file in the spoiler_logs directory." />
+        <WrapPanel>
+            <loc:Message Key="KeyItemStatsForm_count" Text="Iterations:" VerticalAlignment="Center" />
+            <NumericUpDown Value="{Binding Tests}"
+                           Minimum="0" Maximum="1000000000" FormatString="0" Width="190" Margin="5,0" />
+        </WrapPanel>
+        <CheckBox IsChecked="{Binding RerollSeed}">
+            <loc:Message Key="EldenForm_default_reroll" Text="Reroll seed" />
+        </CheckBox>
+        <Button Command="{Binding RunCommand}" IsDefault="True" HorizontalAlignment="Right" HorizontalContentAlignment="Center" MinWidth="100">
+            <loc:Message Key="EldenForm_randomizeRun" Text="Run" />
+        </Button>
+    </StackPanel>
+
+</Window>

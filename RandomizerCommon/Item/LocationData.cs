@@ -138,7 +138,7 @@ namespace RandomizerCommon
 
             public SortedSet<string> GetLocations()
             {
-                return new SortedSet<string>(Locs.SelectMany(k => k.Entities.Select(e => e.MapName)).Where(m => m != ""));
+                return new SortedSet<string>(Locs.SelectMany(k => k.Entities.Select(e => e.MapName)).Where(m => m != ""), StringComparer.InvariantCulture);
             }
 
             public int Quantity => Math.Max(1, Locs.Select(k => k.Quantity).DefaultIfEmpty().Min());

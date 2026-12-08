@@ -444,13 +444,12 @@ namespace RandomizerCommon
             }
 #if DEBUG
             explain = options["explain"];
-            copydrops = options["copydrops"];
-            // debugPlacement = game.ItemForName("Somberstone Miner's Bell Bearing [2]");
+            // debugPlacement = game.ItemForName("Somberstone Miner's Bell Bearing [3]");
+            // debugPlacement = game.ItemForName("Somber Smithing Stone [7]");
             // debugPlacement = game.ItemForName("O Mother");
-            // debugPlacement = game.ItemForName("Rya's Necklace");
-            // debugPlacement = new ItemKey(ItemType.GOOD, 8109);
             // debugPlacement = game.ItemForName("Prisoner Chief's Ashes");
 #endif
+            copydrops = options["copydrops"];
 
             // Calculate key items, including area lateness ranking
             if (!externalData.IsActive)
@@ -1031,10 +1030,11 @@ namespace RandomizerCommon
                 if (ann.ItemGroups["questitems"].Contains(key)) hintItems[key] = "quest items";
             }
             // Key item detection is based on area logic which is mostly eliminated by fog rando mode.
-            // Just use all keys in this case.
-            if (options["fog"])
+            // Just use all keys in that case. Also list all new keys, mainly for reprimand stone which does not block anything.
+            HashSet<ItemKey> newItems = ann.GetNewItems();
+            foreach (ItemKey key in ann.ItemGroups["keyitems"])
             {
-                foreach (ItemKey key in ann.ItemGroups["keyitems"])
+                if (newItems.Contains(key) || options["fog"])
                 {
                     hintItems[key] = "key items";
                 }
@@ -1134,7 +1134,7 @@ namespace RandomizerCommon
                     }
                     return null;
                 })
-            ).Where(a => a != null && a != slot.Area));
+            ).Where(a => a != null && a != slot.Area), StringComparer.InvariantCulture);
         }
 
         public string GetLogOrder(ItemLocKey key)

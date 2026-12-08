@@ -13,6 +13,7 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
+using System.Reactive.Subjects;
 using static RandomizerCommon.ItemPreset;
 using static RandomizerCommon.Messages;
 using static RandomizerCommon.Models.ItemRepository;
@@ -47,6 +48,7 @@ namespace RandomizerCommon.ViewModels
         [Reactive] private DisplayItemList _remove;
         [Reactive] private DisplayItemList _multiKeyItems;
         [Reactive] private ObservableCollection<DisplayItemShard> _itemShards;
+        [Reactive] private ObservableCollection<NewItemGroup> _newItems;
         [Reactive] private bool _bbprogression = true;
         // Bias is synced with main viewmodel
         [Reactive] private int _bias;
@@ -117,7 +119,8 @@ namespace RandomizerCommon.ViewModels
                 this.WhenAnyValue(x => x.NorandomItems).SelectMany(DisplayItemList.WhenModified),
                 this.WhenAnyValue(x => x.NorandomLocs).SelectMany(DisplayItemList.WhenModified),
                 this.WhenAnyValue(x => x.Remove).SelectMany(DisplayItemList.WhenModified),
-                this.WhenAnyValue(x => x.ItemShards).SelectMany(t => t.ToObservableChangeSet().AutoRefresh()).Select(_ => Unit.Default).Skip(1))
+                this.WhenAnyValue(x => x.ItemShards).SelectMany(t => t.ToObservableChangeSet().AutoRefresh()).Select(_ => Unit.Default).Skip(1),
+                this.WhenAnyValue(x => x.NewItems).SelectMany(t => t.AsObservableChangeSet().AutoRefresh().MergeMany(x => x.Modified)).Select(_ => Unit.Default).Skip(1))
                 // Note UpdateModel can also get spammed a bit from individual panels
                 .Throttle(TimeSpan.FromMilliseconds(100))
                 .Subscribe(_ =>
@@ -177,6 +180,106 @@ namespace RandomizerCommon.ViewModels
             DisplayItemSource source = new DisplayItemSource() { Type = type, Items = Repo.GetAutocompleteItems(type) };
             DisplayItemList list = new DisplayItemList(this, editable, source, items, defaultItems);
             return list;
+        }
+
+        public partial class NewItemGroup : ReactiveObject
+        {
+            public string? Name { get; }
+            public Text Text { get; }
+            public bool GroupEnable { get; }
+            public bool IndividualEnable { get; }
+            [Reactive] private bool? _enabled;
+            [Reactive] private ObservableCollection<DisplayNewItem> _children;
+
+            private Subject<Unit> _modified = new();
+            public IObservable<Unit> Modified => _modified;
+
+            public NewItemGroup(string? name, Text text, List<AnnotationData.NewItemAnnotation> annItems, HashSet<int> enabledIds)
+            {
+                Name = name;
+                Text = text;
+                GroupEnable = name != null;
+                IndividualEnable = !NewItemGroupBlocks.Contains(name);
+                Children = new(annItems.Where(i => i.Switch == name).Select(i => new DisplayNewItem(i.Name, i.BaseID, IndividualEnable, enabledIds.Contains(i.BaseID))));
+                UpdateEnabled();
+                Children.AsObservableChangeSet().WhenPropertyChanged(x => x.Enabled, false).Subscribe(_ =>
+                {
+                    UpdateEnabled();
+                    _modified.OnNext(Unit.Default);
+                });
+            }
+
+            private void UpdateEnabled()
+            {
+                if (Children.All(x => x.Enabled))
+                {
+                    Enabled = true;
+                }
+                else if (Children.All(x => !x.Enabled))
+                {
+                    Enabled = false;
+                }
+                else
+                {
+                    Enabled = null;
+                }
+            }
+
+            public static ObservableCollection<NewItemGroup> FromAllItems(List<AnnotationData.NewItemAnnotation> annItems, List<NewItem>? enabledItems)
+            {
+                enabledItems ??= new();
+                // Could be in ItemRepository as it's a bit low-level. See how to configure conditional placement for individual new key items
+                HashSet<int> enabledIds = new(enabledItems.Select(i => i.Item?.ID != null && TryParseItemID(i.Item.ID, out LocationData.ItemKey key) ? key.ID : 0).Where(i => i > 0));
+                HashSet<string> enabledGroups = new(enabledItems.Where(i => i.Group != null).Select(i => i.Group));
+                enabledIds.UnionWith(annItems.Where(i => enabledGroups.Contains(i.Switch)).Select(i => i.BaseID));
+                return new(NewItemGroupNames.Select(e =>
+                {
+                    string? name = e.Key == "other" ? null : e.Key;
+                    return new NewItemGroup(name, e.Value, annItems, enabledIds);
+                }));
+            }
+
+            public IEnumerable<NewItem> ToEnabledItems()
+            {
+                if (GroupEnable && Enabled == true)
+                {
+                    return [new NewItem { Group = Name }];
+                }
+                // Also a bit low-level
+                return Children.Where(i => i.Enabled).Select(i => new NewItem { Item = new ItemRef { Name = i.Name, ID = FormatItemKey(new LocationData.ItemKey(LocationData.ItemType.Goods, i.ID)) } });
+            }
+
+            [ReactiveCommand]
+            public void Toggle()
+            {
+                if (!GroupEnable) return;
+                // When explicitly clicked, skip indeterminate in true -> null -> false
+                Enabled ??= false;
+                if (Enabled is bool enabled)
+                {
+                    foreach (DisplayNewItem newItem in Children)
+                    {
+                        newItem.Enabled = enabled;
+                    }
+                }
+            }
+        }
+
+        public partial class DisplayNewItem : ReactiveObject
+        {
+            // Not localized yet
+            public string Name { get; }
+            public int ID { get; }
+            public bool IndividualEnable { get; }
+            [Reactive] private bool _enabled;
+
+            public DisplayNewItem(string name, int id, bool canEnable, bool enabled = false)
+            {
+                Name = name;
+                ID = id;
+                IndividualEnable = canEnable;
+                Enabled = enabled;
+            }
         }
 
         // This has some overlap with DisplayItem
@@ -291,6 +394,11 @@ namespace RandomizerCommon.ViewModels
             Preset.NorandomLocations = FromDisplayList<LocationRef>(NorandomLocs);
             Preset.RemoveItems = FromDisplayList<ItemRef>(Remove);
             Preset.ItemShards = ItemShards.Count == 0 ? null : ItemShards.Select(FromDisplayShard).ToList();
+            Preset.NewItems = NewItems.SelectMany(g => g.ToEnabledItems()).ToList();
+            if (Preset.NewItems.Count == 0)
+            {
+                Preset.NewItems = null;
+            }
             // If ManualBias and any null, just keep previous weights
             if (ManualBias && (ItemSpread != null && KeyItemSpread != null && KeyItemChain != null && KeyItemRegionSpread != null))
             {
@@ -448,6 +556,7 @@ namespace RandomizerCommon.ViewModels
                 Remove = ToDisplayList(ItemListType.PlacementItems, Preset.RemoveItems, defPreset.RemoveItems);
                 MultiKeyItems = ToDisplayList<ItemRef>(ItemListType.MultiKeyItems, null, null);
                 ItemShards = Preset.ItemShards == null ? [] : new(Preset.ItemShards.Select(ToDisplayShard));
+                NewItems = NewItemGroup.FromAllItems(Repo.NewItems, Preset.NewItems);
                 ManualBias = Preset.BiasWeights != null;
                 if (Preset.BiasWeights != null)
                 {
@@ -474,6 +583,7 @@ namespace RandomizerCommon.ViewModels
                 new ItemPanelViewModel(this, TabType.Bias),
                 new ItemPanelViewModel(this, TabType.SharedOptions),
                 new ItemPanelViewModel(this, TabType.ItemShards),
+                new ItemPanelViewModel(this, TabType.NewItems),
                 new ItemPanelViewModel(this, TabType.Placements,
                     children: Preset.Placements.Select(p => new ItemPanelViewModel(this, TabType.Placement, p))),
                 new ItemPanelViewModel(this, TabType.LocationGroup, Preset.ImportantGroup),

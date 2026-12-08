@@ -29,6 +29,7 @@ namespace EldenRingRandomizer.Views
             this.WhenActivated(action => action(RegisterDialog<DllWindow, DllViewModel, ImmutableList<string>?>(ViewModel!.ShowDllDialog)));
             this.WhenActivated(action => action(RegisterDialog<EnemyPresetWindow, EnemyPresetViewModel, EnemyPreset?>(ViewModel!.ShowEnemyPreset)));
             this.WhenActivated(action => action(RegisterDialog<LoadArchipelagoWindow, LoadArchipelagoViewModel, ArchipelagoData?>(ViewModel!.ShowLoadArchipelago)));
+            this.WhenActivated(action => action(RegisterDialog<KeyItemStatsWindow, KeyItemStatsViewModel, Unit?>(ViewModel!.ShowKeyItemStatsWindow)));
             this.WhenActivated(action => action(ViewModel!.ShowHelperWindow.RegisterHandler(DoShowHelperWindow)));
         }
 

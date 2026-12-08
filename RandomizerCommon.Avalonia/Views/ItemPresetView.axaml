@@ -299,6 +299,46 @@
                     </ItemsControl>
                 </StackPanel>
             </ContentControl>
+            <ContentControl IsVisible="{Binding Type, Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static vm:ItemPanelViewModel+TabType.NewItems}}">
+                <StackPanel Spacing="10" DataContext="{Binding Preset}">
+                    <ItemsControl ItemsSource="{Binding NewItems}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="5" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Expander HorizontalAlignment="Stretch">
+                                    <Expander.Header>
+                                        <Panel>
+                                            <CheckBox IsVisible="{Binding GroupEnable}" IsChecked="{Binding Enabled}" IsThreeState="True" Command="{Binding Toggle}" FontSize="15" >
+                                                <loc:Message From="{Binding Text}" />
+                                            </CheckBox>
+                                            <loc:Message IsVisible="{Binding !GroupEnable}" From="{Binding Text}" FontSize="15" />
+                                        </Panel>
+                                    </Expander.Header>
+                                    <ItemsControl ItemsSource="{Binding Children}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Spacing="3" Margin="21,3,0,3" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Panel>
+                                                    <CheckBox IsVisible="{Binding IndividualEnable}" IsChecked="{Binding Enabled}" Content="{Binding Name}" />
+                                                    <TextBlock IsVisible="{Binding !IndividualEnable}" Text="{Binding Name}" />
+                                                </Panel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Expander>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ContentControl>
             <ContentControl IsVisible="{Binding Type, Converter={StaticResource EnumToBoolConverter}, ConverterParameter={x:Static vm:ItemPanelViewModel+TabType.Bias}}">
                 <StackPanel Spacing="10" DataContext="{Binding Preset}" Classes.manual="{Binding ManualBias}">
                     <StackPanel.Styles>

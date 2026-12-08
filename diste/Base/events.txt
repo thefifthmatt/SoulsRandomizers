@@ -7268,6 +7268,8 @@ EnemyEvents:
   Template:
   - Type: segment
     Entity: 31150800
+    Regions:
+    - event chrrel 31152810 31152811
     Segments:
     - Type: end
       Commands:
@@ -10109,7 +10111,6 @@ EnemyEvents:
       - IfCharacterDeadalive(AND_02, 10000, DeathState.Alive, ComparisonType.Equal, 1)
       - IfConditionGroup(MAIN, PASS, AND_02)
       - ClearSpEffect(10000, 13925)
-      - SetNetworkUpdateRate(1052380899, false, CharacterUpdateFrequency.AlwaysUpdate)
       - SetNetworkUpdateRate(1052380800, false, CharacterUpdateFrequency.AlwaysUpdate)
       - HandleBossDefeatAndDisplayBanner(1052380800, TextBannerType.DemigodFelled)
 - ID: 1252382810
@@ -10128,11 +10129,6 @@ EnemyEvents:
       - ChangeCharacterEnableState(1052380800, Disabled)
       - ChangeCharacterCollisionState(1052380800, Disabled)
       - ForceCharacterDeath(1052380800, false)
-      - ChangeCharacterEnableState(1052380899, Disabled)
-      - ChangeCharacterCollisionState(1052380899, Disabled)
-      - ForceCharacterDeath(1052380899, false)
-      - SetCharacterDefaultBackreadState(1052380899, Disabled)
-      - SetCharacterTeamType(1052380899, TeamType.Disabled)
     - Type: remove
       Start: Label0()
       End: IfConditionGroup(MAIN, PASS, AND_05)
@@ -10141,23 +10137,14 @@ EnemyEvents:
       Start: Label0()
       End: IfConditionGroup(MAIN, PASS, AND_01)
       Commands:
-      - ChangeCharacterCollisionState(1052380899, Disabled)
       - ChangeCharacterEnableState(1052380800, Enabled)
       - ChangeCharacterCollisionState(1052380800, Enabled)
-      - ChangeCharacterEnableState(1052380899, Enabled)
-      - SetCharacterGravity(1052380899, Disabled)
-      - SetLockOnPoint(1052380899, 220, Disabled)
-      - SetCharacterTeamType(1052380899, TeamType.Disabled)
-      - SetCharacterAIState(1052380899, Disabled)
-      - SetDistancebasedNetworkUpdateAuthority(1052380899, Enabled)
       - SetCharacterAIState(1052380800, Disabled)
       - SetDistancebasedNetworkUpdateAuthority(1052380800, Enabled)
     - Type: start
       Start: IfConditionGroup(MAIN, PASS, AND_01)
       Commands:
-      - SetCharacterDefaultBackreadState(1052380899, Enabled)
       - SetCharacterDefaultBackreadState(1052380800, Enabled)
-      - SetNetworkUpdateRate(1052380899, true, CharacterUpdateFrequency.AlwaysUpdate)
       - SetNetworkUpdateRate(1052380800, true, CharacterUpdateFrequency.AlwaysUpdate)
       - SetCharacterAIState(1052380800, Enabled)
       - SetSpEffect(10000, 13925)
@@ -10168,14 +10155,6 @@ EnemyEvents:
       - IfConditionGroup(MAIN, PASS, AND_05)
       - DisplayBossHealthBar(Enabled, 1052380800, 0, 904730000)
       - SetCharacterTalkRange(1052380800, 1000)
-  - Type: multichronlybasic
-    Entity: 1052380800
-    NewEvent:
-    - ChangeCharacterCollisionState(1052380899, Disabled)
-    - SetCharacterGravity(1052380899, Disabled)
-    - SetLockOnPoint(1052380899, 220, Disabled)
-    - SetCharacterTeamType(1052380899, TeamType.Disabled)
-    - SetCharacterAIState(1052380899, Disabled)
 - ID: 1252382820
   Map: m60_52_38_00
   Template:

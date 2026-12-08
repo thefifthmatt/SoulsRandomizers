@@ -307,4 +307,5 @@ DisplayEntities:
   20010800: 20011199  # PCR
   12020850: 12020860 # Mimic Tear
   1051360800: 1051360801 # Redmane Duo
+  12010800: 12010801 # Dragonkin Soldier of Nokstella
 # TODO: 106400 106410 double call

@@ -45,24 +45,24 @@ namespace RandomizerCommon
             "A spiritspring has been unsealed by {0}",
             "GameMenu_springsealBy");
 
-        private record SealedSpring(string Map, int Area, bool By = false);
+        private record SealedSpring(string Map, int Area, int ItemID, bool By = false);
 
         private static readonly SortedDictionary<int, SealedSpring> sealedSprings = new()
         {
             // Rauh Ruins Courtyard (rauhruins_high)
-            [2044460500] = new SealedSpring("m61_44_46_00", 69400),
+            [2044460500] = new SealedSpring("m61_44_46_00", 69400, 7830504),
             // Rauh Base (rauhbase_high)
-            [2046460500] = new SealedSpring("m61_46_46_00", 69001),
+            [2046460500] = new SealedSpring("m61_46_46_00", 69001, 7830503),
             // Gravesite Plain to Scadu Altus
-            [2049420600] = new SealedSpring("m61_49_42_00", 68000),
+            [2049420600] = new SealedSpring("m61_49_42_00", 68000, 7830500),
             // Scadu Altus, Scaduview Cross. Count as Moorth Highway (scadualtus_high)
-            [2049440600] = new SealedSpring("m61_49_44_00", 690002, By: true),
+            [2049440600] = new SealedSpring("m61_49_44_00", 690002, 7830501, By: true),
             // Scadu Altus, Rabbath's Rise. Count as Church District Highroad
-            [2051470600] = new SealedSpring("m61_51_47_00", 690005, By: true),
+            [2051470600] = new SealedSpring("m61_51_47_00", 690005, 7830502, By: true),
         };
 
         public static void EldenCommonPass(
-            GameData game, RandomizerOptions opt, Messages messages, Events events, PermutationWriter.Result result = null)
+            GameData game, RandomizerOptions opt, Messages messages, Events events, AnnotationData ann = null, PermutationWriter.Result result = null)
         {
             // Resident speffects
             PARAM.Row baseSp = game.Params["SpEffectParam"][5020];
@@ -366,14 +366,61 @@ namespace RandomizerCommon
                 if (towerConstr != null)
                 {
                     towerConstr.Instructions.Add(new EMEVD.Instruction(2000, 6, new List<object>
-                        {
-                            0, 900005610, blue.EntityID, 100, 800, 0
-                        }));
+                    {
+                        0, 900005610, blue.EntityID, 100, 800, 0
+                    }));
                 }
                 // tower.Parts.Assets.Find(a => a.Name == "AEG027_033_0500").AssetUnk1.DisableTorrentAssetOnly = true;
             }
-            // Map from stone unlock to
-            Dictionary<int, int> unlockSpringFlags = new();
+            if (opt["ainselfast"])
+            {
+                MSBE ainsel = game.EldenMaps["m12_01_00_00"];
+                game.WriteMSBs.Add("m12_01_00_00");
+                Dictionary<string, float> elevatorHeights = new()
+                {
+                    // Sluice Gate
+                    ["AEG230_743_1010"] = 35,
+                    // Waterfall Basin
+                    ["AEG230_743_4002"] = 120,
+                    // To Lake of Rot
+                    ["AEG230_743_2012"] = 35,
+                };
+                HashSet<string> excludeCols = new()
+                {
+                    "h004900",
+                    "h011500",
+                    "h012500",
+                };
+                void noHorse(Vector3 pos, float rot, MSB.Shape shape)
+                {
+                    MSBE.Region.HorseProhibition region = new()
+                    {
+                        Position = pos,
+                        Rotation = new Vector3(0, rot, 0),
+                        Shape = shape,
+                        UnkE08 = 255,
+                        MapID = -1,
+                        UnkS0C = -1,
+                        UnkT00 = 1,
+                    };
+                    ainsel.Regions.Add(region);
+                }
+                noHorse(new Vector3(400.899f, -153.354f, -122.692f), 0, new MSB.Shape.Cylinder(12, 100));
+                noHorse(new Vector3(-356.984f, -400.000f, -404.389f), -6, new MSB.Shape.Box(700, 700, 150));
+                foreach ((string partName, float height) in elevatorHeights)
+                {
+                    MSBE.Part.Asset bottom = ainsel.Parts.Assets.Find(o => o.Name == partName);
+                    if (bottom == null) throw new Exception($"Can't remove Torrent restrictions from Ainsel: {partName} not found in map");
+                    noHorse(bottom.Position - new Vector3(0, 1, 0), bottom.Rotation.Y, new MSB.Shape.Box(12, 15, height + 1));
+                }
+                foreach (MSBE.Part.Collision col in ainsel.Parts.Collisions)
+                {
+                    if (!excludeCols.Contains(col.Name))
+                    {
+                        col.DisableTorrent = false;
+                    }
+                }
+            }
             if (opt["dlc"] && opt["springseals"] && !(opt["item"] && opt["springsanity"]))
             {
                 if (opt["printjumps"])
@@ -455,7 +502,9 @@ namespace RandomizerCommon
                 SortedDictionary<int, int> springMapping = new();
                 // Mapping from seal to spring, for editing message
                 SortedDictionary<int, int> sealMapping = new();
-                List<int> springIds = sealedSprings.Keys.ToList();
+                // Key item spiritspring stones take priority over this swap
+                HashSet<ItemKey> newItems = ann?.GetNewItems() ?? new();
+                List<int> springIds = sealedSprings.Where(e => !newItems.Contains(new ItemKey(ItemType.Goods, e.Value.ItemID))).Select(e => e.Key).ToList();
                 List<int> sealIds = springIds.ToList();
                 Random sealRandom = new Random((int)opt.Seed + 38);
                 Util.Shuffle(sealRandom, sealIds);
@@ -468,6 +517,7 @@ namespace RandomizerCommon
                 int msgBase = 265030400;
                 foreach ((int locId, SealedSpring loc) in sealedSprings)
                 {
+                    if (!sealMapping.ContainsKey(locId) || !springMapping.ContainsKey(locId)) continue;
                     int unsealsId = sealMapping[locId];
                     int unsealedById = springMapping[locId];
                     string springName = game.ItemFMGs["PlaceName"][loc.Area];

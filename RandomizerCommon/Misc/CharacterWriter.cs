@@ -2530,15 +2530,15 @@ namespace RandomizerCommon
         {
             int lineCount = 3;
             int sizeLimit = 250;
+            if (MeasureText == null)
+            {
+                throw new Exception("Replace winforms :'(");
+            }
             // Pick some generic serif font to approximate Garamond
             Font f = new Font("Times New Roman", 12);
             // Hardcode this for the time being
             string delimeter = useSpaces ? ", " : "，";
             List<string> committed = new List<string>();
-            if (MeasureText == null)
-            {
-                throw new Exception("Replace winforms :'(");
-            }
             foreach (string item in items)
             {
                 List<string> cand = committed.ToList();

@@ -7,14 +7,15 @@ using System.Numerics;
 using System.Text.RegularExpressions;
 using YamlDotNet.Serialization;
 using static RandomizerCommon.EnemyAnnotations;
+using static RandomizerCommon.EnemyMessages;
+using static RandomizerCommon.EnemyPermutation;
+using static RandomizerCommon.EnemyPreset;
 using static RandomizerCommon.EventConfig;
 using static RandomizerCommon.GameData;
 using static RandomizerCommon.LocationData;
-using static RandomizerCommon.EnemyPermutation;
-using static RandomizerCommon.EnemyPreset;
 using static RandomizerCommon.Util;
+using static SoulsFormats.TPF;
 using static SoulsIds.Events;
-using static RandomizerCommon.EnemyMessages;
 
 namespace RandomizerCommon
 {
@@ -6357,7 +6358,7 @@ namespace RandomizerCommon
                                     addDefeatFlagLabel(t.DefeatFlagLabel, infos[segTarget].DefeatFlag);
                                 }
                                 // Add death line check condition (could also be done at config level)
-                                bool deathLineTarget = infos[segTarget].DeathLine > 0 && infos[segTarget].NextPhase <= 0;
+                                bool deathLineTarget = infos[segTarget].DeathLine > 0 && infos[segTarget].NextPhase <= 0 && !presetOpt("skipdialogue");
                                 // Appropriately timing for death line trigger. This doesn't work for onslaught or weird cases like godskin snail (TODO rewrite it)
                                 bool suppressDeathLineSource = deathLineTarget && mapping.GetHelperTargets(segTarget).Count > 0;
 
@@ -7015,19 +7016,27 @@ namespace RandomizerCommon
                                             }
                                         }
                                         // Several hacky edits to make here, a few of them complicated in-place
-                                        if (deathLineTarget && segment.Type == "end")
+                                        if (segment.Type == "end")
                                         {
-                                            int mainIndex = editedCmds.LastIndexOf(lastMainCond);
-                                            if (mainIndex == -1) throw new Exception($"No MAIN condition found in {segment.Type} segment for {data.Source} death line");
-                                            if (!editedCmds.Any(c => c.Contains("10000, 9646")))
+                                            if (deathLineTarget)
                                             {
-                                                // Some pattern matching to avoid very long waits. Ymir is the most complicated case.
-                                                // Ideally this goes before HandleBossDefeatAndDisplayBanner but some segments have multiple of them.
-                                                if (editedCmds.Count >= mainIndex + 1 && editedCmds[mainIndex + 1].StartsWith("WaitFixedTimeSeconds"))
+                                                int mainIndex = editedCmds.LastIndexOf(lastMainCond);
+                                                if (mainIndex == -1) throw new Exception($"No MAIN condition found in {segment.Type} segment for {data.Source} death line");
+                                                if (!editedCmds.Any(c => c.Contains("10000, 9646")))
                                                 {
-                                                    mainIndex++;
+                                                    // Some pattern matching to avoid very long waits. Ymir is the most complicated case.
+                                                    // Ideally this goes before HandleBossDefeatAndDisplayBanner but some segments have multiple of them.
+                                                    if (editedCmds.Count >= mainIndex + 1 && editedCmds[mainIndex + 1].StartsWith("WaitFixedTimeSeconds"))
+                                                    {
+                                                        mainIndex++;
+                                                    }
+                                                    editedCmds.Insert(mainIndex + 1, "IfCharacterHasSpEffect(MAIN, 10000, 9646, false, ComparisonType.Equal, 1)");
                                                 }
-                                                editedCmds.Insert(mainIndex + 1, "IfCharacterHasSpEffect(MAIN, 10000, 9646, false, ComparisonType.Equal, 1)");
+                                            }
+                                            else if (presetOpt("skipdialogue"))
+                                            {
+                                                // This includes 13 vanilla segments and none are covered by line skips
+                                                editedCmds.RemoveAll(c => c.Contains("10000, 9646"));
                                             }
                                         }
                                         if (suppressDeathLineSource && segment.Type == "start")
@@ -9089,6 +9098,7 @@ namespace RandomizerCommon
             // NPC effects to move around, or re-apply to vanilla enemies
             // Infighting maybe uses Enemy2 (24) before Elden Ring, but Liurnia uses these other ones.
             // However, this was still not enough to make them fight in onslaught.
+            // TODO: See if watchdog duo team 50 is acceptable
             byte[] acceptableDupeTeams = game.EldenRing ? new byte[] { 24, 48, 54, 55 } : Array.Empty<byte>();
             foreach ((uint target, int npc) in targetSourceNPCs)
             {
@@ -9119,6 +9129,11 @@ namespace RandomizerCommon
                 if (sourceInfo.HasTag("strong") && targetInfo.IsImportantTarget && !dupeEnabled(target))
                 {
                     addCommonFuncInit("teamtype", target, new List<object> { target, 7 });
+                }
+                // Watchdogs are also done based on the source. TODO target should be owner's target
+                else if (sourceInfo.HasTag("watchdog") && (targetInfo == null || targetInfo.IsImportantTarget) && !dupeEnabled(target))
+                {
+                    addCommonFuncInit("teamtype", target, new List<object> { target, 50 });
                 }
                 // Otherwise, add infighting if the original enemy had it, or the original owner had it, and not overpowered
                 // TODO: Dupe is a bit tricky, as dupeEnabled does not catch all cases (e.g. helpers? should use getBaseTarget?)

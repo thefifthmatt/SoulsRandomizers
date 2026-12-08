@@ -15965,7 +15965,7 @@ Enemies:
       PartialTemplate: Godskin $1
     NpcName: 903570000
   Outfit: Godskin Noble Hood; Godskin Noble Robe; Godskin Noble Bracelets; Godskin Noble Trousers
-  Tags: exclude:unkillable perceptive exclude:strand partial size:2 exclude:2054390800
+  Tags: exclude:unkillable perceptive exclude:strand partial size:2 exclude:1052520800 exclude:2054390800
   BuddyGroup: 16005850
   ExtraName: Godskin Noble Boss
 - ID: 16000202
@@ -22513,7 +22513,7 @@ Enemies:
       FullName: Watchdog (Sword)
       PartialTemplate: Erdtree Burial $1
     NpcName: 904260304
-  Tags: multi exclude:unkillable bossgroup resist perceptive noswamp manualname adjective arena:1 size:1
+  Tags: multi exclude:unkillable bossgroup resist perceptive noswamp manualname adjective watchdog arena:1 size:1
   BuddyGroup: 30145100
   ExtraName: Erdtree Burial Watchdog Duo
   ExtraArenas:
@@ -22530,7 +22530,7 @@ Enemies:
       FullName: Watchdog (Scepter)
       PartialTemplate: Erdtree Burial $1
     NpcName: 904260305
-  Tags: multi perceptive mainhelper swappable adjective
+  Tags: multi perceptive mainhelper swappable adjective watchdog
   BuddyGroup: 30145100
   ExtraName: Erdtree Burial Watchdog (Scepter)
 - ID: 30150950
@@ -31013,9 +31013,8 @@ Enemies:
 - ID: 1052380899
   Map: m60_13_09_02
   Name: m60_52_38_00-c0000_9009
-  Class: Helper
-  OwnedBy: 1052380800
-  Tags: multi noplace
+  Class: None
+  Tags: noplace
 - ID: 1052380200
   Map: m60_13_09_02
   Name: m60_52_38_00-c0000_9010
@@ -31062,7 +31061,7 @@ Enemies:
       PartialTemplate: Starscourge $1
     NpcName: 904730000
   Outfit: Radahn's Redmane Helm; Radahn's Lion Armor; Radahn's Gauntlets; Radahn's Greaves
-  Tags: multi exclude:unkillable perceptive proper adjective arena:3 size:2
+  Tags: exclude:unkillable perceptive proper adjective arena:3 size:2
   ExtraName: Starscourge Radahn
   ExtraArenas:
     primary: -433.688 34.946 106.308 96.100

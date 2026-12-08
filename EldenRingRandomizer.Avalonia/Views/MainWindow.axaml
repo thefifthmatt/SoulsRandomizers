@@ -69,6 +69,12 @@
                         <loc:Message Key="EldenForm_loadArchipelagoToolStripMenuItem" Text="Connect to Archipelago..." />
                     </MenuItem.Header>
                 </MenuItem>
+                <Separator IsVisible="{Binding !ArchipelagoOnly}"/>
+                <MenuItem Command="{Binding KeyItemStatsCommand}" IsVisible="{Binding !ArchipelagoOnly}">
+                    <MenuItem.Header>
+                        <loc:Message Key="EldenForm_keyItemStatsToolStripMenuItem" Text="Run key item stats..." />
+                    </MenuItem.Header>
+                </MenuItem>
                 <Separator/>
                 <MenuItem Command="{Binding ShowOptionsCommand}" IsVisible="{Binding !ArchipelagoOnly}">
                     <MenuItem.Header>
@@ -130,6 +136,11 @@
                                     <CheckBox IsChecked="{Binding Copydrops}">
                                         <loc:Message Key="EldenForm_copydrops" Text="Add guaranteed copies of random enemy drops" />
                                     </CheckBox>
+                                    <CheckBox IsChecked="{Binding Stable}">
+                                        <loc:Message Key="EldenForm_stable" Text="Use stable version of item location metadata" />
+                                    </CheckBox>
+                                    <loc:Message Classes="moreinfo" Key="EldenForm_stableL" Param="v0.12"
+                                                 Text="This will result in the same item placement as {0}. It prevents using new features and fixes and is not recommended unless you're continuing an older run." />
                                 </StackPanel>
                             </views:ItemPresetView.SharedOptions>
                         </views:ItemPresetView>
@@ -326,6 +337,11 @@
                                         <CheckBox IsChecked="{Binding Dlcblessing}">
                                             <loc:Message Key="EldenForm_dlcblessing" Text="Place Shadow Realm Blessings in DLC only" />
                                         </CheckBox>
+                                        <CheckBox IsChecked="{Binding Stable}">
+                                            <loc:Message Key="EldenForm_stable" Text="Use stable version of item location metadata" />
+                                        </CheckBox>
+                                        <loc:Message Classes="moreinfo" Key="EldenForm_stableL" Param="v0.12"
+                                                     Text="This will result in the same item placement as {0}. It prevents using new features and fixes and is not recommended unless you're continuing an older run." />
                                     </StackPanel>
                                 </HeaderedContentControl>
                             </StackPanel>
@@ -336,18 +352,18 @@
                             <StackPanel Grid.Column="0" Grid.Row="0">
                                 <HeaderedContentControl Classes="groupbox">
                                     <HeaderedContentControl.Header>
-                                        <loc:Message Key="" Text="Archipelago" />
+                                        <loc:Message Key="EldenForm_apGroup" Text="Archipelago" />
                                     </HeaderedContentControl.Header>
                                     <StackPanel Classes="splat5">
                                         <TextBlock Text="{Binding ArchipelagoDesc}"
                                                     FontSize="16" IsVisible="{Binding ArchipelagoDesc, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                                        <loc:Message Text="If you need to generate randomizer mod files for Archipelago, refresh Archipelago data first."
-                                                        FontSize="16" IsVisible="{Binding ArchipelagoDesc, Converter={x:Static ObjectConverters.IsNull}}" />
+                                        <loc:Message Key="EldenForm_apDesc" Text="If you need to generate randomizer mod files for Archipelago, refresh Archipelago data first."
+                                                     FontSize="16" IsVisible="{Binding ArchipelagoDesc, Converter={x:Static ObjectConverters.IsNull}}" />
                                         <Button Command="{Binding LoadArchipelagoCommand}" HorizontalAlignment="Left">
-                                            <loc:Message Text="Refresh Archipelago data" />
+                                            <loc:Message Key="EldenForm_apRefreshButton" Text="Refresh Archipelago data" />
                                         </Button>
                                         <Button Command="{Binding UnloadArchipelagoCommand}" HorizontalAlignment="Left" IsVisible="{Binding !ArchipelagoOnly}">
-                                            <loc:Message Text="Disable Archipelago" />
+                                            <loc:Message Key="EldenForm_apDisableButton" Text="Disable Archipelago" />
                                         </Button>
                                     </StackPanel>
                                 </HeaderedContentControl>
@@ -450,15 +466,8 @@
                                 <CheckBox IsChecked="{Binding Markitems}" IsEnabled="{Binding Markareas}">
                                     <loc:Message Key="EldenForm_markitems" Text="Purchase markers for exact item locations from Kalé" />
                                 </CheckBox>
-                            </StackPanel>
-                        </HeaderedContentControl>
-                        <HeaderedContentControl Classes="groupbox" IsVisible="False">
-                            <HeaderedContentControl.Header>
-                                <loc:Message Key="EldenForm_newKeyGroup" Text="New key items" />
-                            </HeaderedContentControl.Header>
-                            <StackPanel>
-                                <CheckBox IsChecked="{Binding Rykardlock}">
-                                    <loc:Message Key="EldenForm_rykardlock" Text="Add new key item to access Rykard" />
+                                <CheckBox IsChecked="{Binding Markchecks}">
+                                    <loc:Message Key="EldenForm_markchecks" Text="Add markers for unchecked key item locations" />
                                 </CheckBox>
                             </StackPanel>
                         </HeaderedContentControl>
@@ -887,6 +896,10 @@
                                     <loc:Message Key="EldenForm_sombermode" Text="Reduce upgrade cost for non-somber weapons" />
                                 </CheckBox>
                                 <loc:Message Classes="moreinfo" Key="EldenForm_sombermodeL" Text="Require only one Smithing Stone per weapon level" />
+                                <CheckBox IsChecked="{Binding Ainselfast}">
+                                    <loc:Message Key="EldenForm_ainselfast" Text="Enable Torrent in Ainsel River" />
+                                </CheckBox>
+                                <loc:Message Classes="moreinfo" Key="EldenForm_ainselfastL" Text="Does not include Lake of Rot" />
                                 <CheckBox IsChecked="{Binding Snowfast}">
                                     <loc:Message Key="EldenForm_snowfast" Text="Add shortcuts in Mountaintops for faster traversal" />
                                 </CheckBox>
@@ -904,7 +917,7 @@
                                 <CheckBox IsChecked="{Binding Helper}">
                                     <loc:Message Key="EldenForm_helper" Text="Enable RandomizerHelper.dll" />
                                 </CheckBox>
-                                <loc:Message Classes="moreinfo" Key="EldenForm_helperL" Text="Add features like auto-equip and auto-upgrade" />
+                                <loc:Message Classes="moreinfo" Key="EldenForm_helperL" Text="Add features like auto-equip, auto-upgrade, and custom icons" />
                                 <Button Command="{Binding EditHelperCommand}">
                                     <loc:Message Key="EldenForm_helperButton" Text="Edit RandomizerHelper options..." />
                                 </Button>

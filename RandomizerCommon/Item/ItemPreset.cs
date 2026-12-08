@@ -88,6 +88,17 @@ namespace RandomizerCommon
             [ItemSiloType.WeaponType] = "Weapons by type",
             [ItemSiloType.ArmorType] = "Armor by type",
         });
+        [Localize]
+        public static readonly Dictionary<string, Text> NewItemGroupNames = MapText<string>("ItemPreset_NewItemGroup", new()
+        {
+            ["stoneswordregion"] = "Stonesword Master Keys per region",
+            ["stoneswordall"] = "Universal Stonesword Master Key",
+            ["regionlock"] = "Region lock items",
+            ["springsanity"] = "Spiritspring stones",
+            ["imbuedsplit"] = "Split Imbued Sword Keys",
+            ["other"] = "Other",
+        });
+        public static readonly List<string> NewItemGroupBlocks = new() { "imbuedsplit" };
 
         [Localize]
         public static readonly Text ImportantLocationsDesc = new Text(
@@ -309,6 +320,22 @@ namespace RandomizerCommon
                 return o;
             }
         }
+        public class NewItem
+        {
+            // One of the following. There is no ItemRef resolution here because the item does not always exist
+            public string Group { get; set; }
+            public ItemRef Item { get; set; }
+
+            [YamlIgnore]
+            public ItemKey Key { get; set; }
+
+            public NewItem Clone()
+            {
+                NewItem o = (NewItem)MemberwiseClone();
+                o.Item = Item?.Clone();
+                return o;
+            }
+        }
 
         public abstract class SwitchRef
         {
@@ -436,7 +463,8 @@ namespace RandomizerCommon
         public List<PremiumGroup> PremiumGroups { get; set; } = new();
         public List<CustomSilo> CustomSilos { get; set; } = new();
         public List<LocationGroup> LocationGroups { get; set; } = new();
-        public List<ItemShard> ItemShards { get; set; } = new();
+        public List<ItemShard> ItemShards { get; set; }
+        public List<NewItem> NewItems { get; set; }
         // When null, use bias from RandomizerOptions
         public RandomizerOptions.BiasWeights BiasWeights { get; set; }
         public List<string> Options { get; set; }
@@ -459,6 +487,8 @@ namespace RandomizerCommon
             o.PremiumGroups = PremiumGroups?.Select(x => x.Clone()).ToList();
             o.CustomSilos = CustomSilos?.Select(x => x.Clone()).ToList();
             o.LocationGroups = LocationGroups?.Select(x => x.Clone()).ToList();
+            o.ItemShards = ItemShards?.Select(x => x.Clone()).ToList();
+            o.NewItems = NewItems?.Select(x => x.Clone()).ToList();
             return o;
         }
 
@@ -683,6 +713,24 @@ namespace RandomizerCommon
                     if (!multiKeys.Contains(shard.Key)) throw new Exception($"Item [{shard.Item}] in ItemShards is not eligible for being split up");
                 }
             }
+            if (NewItems != null)
+            {
+                foreach (NewItem newItem in NewItems)
+                {
+                    if (newItem.Group != null)
+                    {
+                        if (!NewItemGroupNames.ContainsKey(newItem.Group)) throw new Exception($"Unknown group [{newItem.Group}] in NewItems");
+                    }
+                    else if (newItem.Item != null)
+                    {
+                        if (newItem.Item.ID == null) throw new Exception($"Invalid item [{newItem.Item}] in NewItems");
+                        ResolveItemRef(newItem.Item, game, itemGroups, keyAliases);
+                        if (newItem.Item.Keys.Count != 1) throw new Exception($"Item [{newItem.Item}] in ItemShards must be a single item, but found {newItem.Item.Keys.Count}");
+                        newItem.Key = newItem.Item.Keys[0];
+                    }
+                    else throw new Exception($"");
+                }
+            }
         }
 
         // Automatic UI updates and light fixing of invalid things
@@ -891,8 +939,8 @@ namespace RandomizerCommon
                 // This logic could be in the config, but the values are not set directly in the text config because it's conditional
                 if (opt["dlc"])
                 {
-                    OverallSilo = opt["dlcsilo"] ? AreaSiloType.DLC : AreaSiloType.None;
-                    KeyItemSilo = opt["dlcstart"] || opt["dlckeysilo"] ? AreaSiloType.DLC : OverallSilo;
+                    o.OverallSilo = opt["dlcsilo"] ? AreaSiloType.DLC : AreaSiloType.None;
+                    o.KeyItemSilo = opt["dlcstart"] || opt["dlckeysilo"] ? AreaSiloType.DLC : OverallSilo;
                 }
             }
             bool deleteItem(ItemRef item) => item.FilterRemove(opt);
@@ -976,6 +1024,8 @@ namespace RandomizerCommon
         private static readonly Text descNoneText = new Text("None", "ItemPreset_descNone");
         [Localize]
         private static readonly Text shardDescTitle = new Text("Key item shards:", "ItemPreset_shardDescTitle");
+        [Localize]
+        private static readonly Text newItemsDescTitle = new Text("New key items:", "ItemPreset_newItemsDescTitle");
         [Localize]
         private static readonly Text shardDescEntry = new Text("{0} Shard: {1}/{2} required", "ItemPreset_shardDescEntry");
         // Used by both UI and game edits
@@ -1156,6 +1206,23 @@ namespace RandomizerCommon
                 foreach (ItemShard shard in ItemShards)
                 {
                     ret.AppendLine(messages.Get(descLineText, messages.Get(shardDescEntry, itemText(shard.Item), shard.ReqCount, shard.Count)));
+                }
+            }
+            newline();
+            if (NewItems != null && NewItems.Count > 0)
+            {
+                ret.AppendLine(messages.Get(newItemsDescTitle));
+                foreach (NewItem newItem in NewItems)
+                {
+                    if (newItem.Group != null && NewItemGroupNames.TryGetValue(newItem.Group, out Text groupName))
+                    {
+                        ret.AppendLine(messages.Get(descLineText, messages.Get(groupName)));
+                    }
+                    else if (newItem.Item?.Name != null)
+                    {
+                        // Not localized currently
+                        ret.AppendLine(messages.Get(descLineText, newItem.Item.Name));
+                    }
                 }
             }
             newline();

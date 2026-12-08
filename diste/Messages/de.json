@@ -40,6 +40,18 @@
       "text": ""
     },
     {
+      "name": "EldenForm_ainselfast",
+      "explanation": "Option, similar to snowfast, which allows for fast traversal of Ainsel River (Ainsel)",
+      "english_text": "Enable Torrent in Ainsel River",
+      "text": ""
+    },
+    {
+      "name": "EldenForm_ainselfastL",
+      "explanation": "Further explanation for ainselfast that Lake of Rot (Fäulnissee) is excluded",
+      "english_text": "Does not include Lake of Rot",
+      "text": ""
+    },
+    {
       "name": "EldenForm_allcraft",
       "explanation": "When checked, all craftable item recipes are unlocked without requiring cookbooks",
       "english_text": "Unlock all craftable items in Crafting Kit from the start",
@@ -85,6 +97,36 @@
       "name": "EldenForm_altusgateL",
       "explanation": "Further explanation for altusgate explaining how the option is implemented",
       "english_text": "All exits to Altus are blocked off without it",
+      "text": ""
+    },
+    {
+      "name": "EldenForm_apDesc",
+      "explanation": "[Archipelago only] Explanation when randomizer in Archipelago mode (see setup guide: https://github.com/fswap/Archipelago/blob/er/worlds/eldenring/docs/en_setup_guide.md), indicating that the first step is to use apRefreshButton",
+      "english_text": "If you need to generate randomizer mod files for Archipelago, refresh Archipelago data first.",
+      "text": ""
+    },
+    {
+      "name": "EldenForm_apDisableButton",
+      "explanation": "[Archipelago only] Button to revert back from Archipelago mode to regular randomizer mode",
+      "english_text": "Disable Archipelago",
+      "text": ""
+    },
+    {
+      "name": "EldenForm_apGroup",
+      "explanation": "[Archipelago only] Header for group of options for Archipelago, only when randomizer is in Archipelago mode",
+      "english_text": "Archipelago",
+      "text": ""
+    },
+    {
+      "name": "EldenForm_apRefreshButton",
+      "explanation": "[Archipelago only] Button which is required to run randomizer for Archipelago. This opens a dialog box to load Archipelago data from the Archipelago server.",
+      "english_text": "Refresh Archipelago data",
+      "text": ""
+    },
+    {
+      "name": "EldenForm_autohunt",
+      "explanation": "[Archipelago only] Explicit option for Schlangenjäger and Rykard, Fürst der Blasphemie in enemy randomizer, currently Archipelago only. In regular randomizer it is always enabled",
+      "english_text": "Give Serpent-Hunter upon encountering Rykard",
       "text": ""
     },
     {
@@ -502,6 +544,30 @@
       "text": "Bossnamen ändern"
     },
     {
+      "name": "EldenForm_end_default",
+      "explanation": "Logic option to beat either final boss (in base game or DLC) before the other one, in which case neither can have a key item to access the other one",
+      "english_text": "Allow completing either final boss first",
+      "text": ""
+    },
+    {
+      "name": "EldenForm_endbase",
+      "explanation": "Logic option to block off the base game final boss (Elden Beast arena) until defeating the DLC final boss",
+      "english_text": "Require DLC final boss first",
+      "text": ""
+    },
+    {
+      "name": "EldenForm_enddlc",
+      "explanation": "Logic option to block off the DLC final boss (Promised Consort Radahn arena) until defeating the base game final boss",
+      "english_text": "Require base game final boss first",
+      "text": ""
+    },
+    {
+      "name": "EldenForm_endGroup",
+      "explanation": "Header name for logic options about which final boss to defeat first",
+      "english_text": "Win condition",
+      "text": ""
+    },
+    {
       "name": "EldenForm_enemyPage",
       "explanation": "Main checkbox and tab for Enemy Randomizer",
       "english_text": "Enemy Randomizer",
@@ -718,6 +784,12 @@
       "text": "Fügt Optionen wie automatisches Ausrüsten und automatisches Verbessern hinzu"
     },
     {
+      "name": "EldenForm_helperL",
+      "explanation": "Further information about RandomizerHelper.dll, mentioning that it implements auto-equip (if you pick up a weapon, it replaces your current weapon) and auto-upgrade (weapon level of new items is changed automatically), and a new feature to show custom map icons and item icons",
+      "english_text": "Add features like auto-equip, auto-upgrade, and custom icons",
+      "text": ""
+    },
+    {
       "name": "EldenForm_hideseedHide",
       "explanation": "Tooltip on eye icon next to overall seed to make it hide the seed number by making it look like a password, for people who are screen-sharing and want to avoid spoilers",
       "english_text": "Hide seed",
@@ -740,6 +812,12 @@
       "explanation": "If checked, any boss can spawn in any boss arena which won't softlock it. If unchecked, boss size and arena size are taken into account to avoid 'unfair' placements, like multi-enemy fights in very small arenas.",
       "english_text": "Ignore arena size for boss placement",
       "text": "Ignoriere Arenagröße für die Bossplatzierung"
+    },
+    {
+      "name": "EldenForm_imbuedsplit",
+      "explanation": "[Archipelago only] Archipelago version of Split Imbued Sword Keys",
+      "english_text": "Link each Imbued Sword Key to a specific sending gate",
+      "text": ""
     },
     {
       "name": "EldenForm_impolite",
@@ -838,6 +916,12 @@
       "text": "Schlüsselgegenstände bilden üblicherweise lange Ketten über verschiedene Gebiete."
     },
     {
+      "name": "EldenForm_keyItemStatsToolStripMenuItem",
+      "explanation": "Menu option in the options menu to open a dialog box to run statistics for which key items can be found in which locations, over many seeds",
+      "english_text": "Run key item stats...",
+      "text": ""
+    },
+    {
       "name": "EldenForm_languageL",
       "explanation": "Label for dropdown box to select randomizer UI language",
       "english_text": "Language:",
@@ -910,9 +994,21 @@
       "text": "Elden Ring scheint bereits zu laufen, daher wird der Start über die Mod Engine keinen Effekt haben. Dennoch versuchen?"
     },
     {
+      "name": "EldenForm_ledatalk",
+      "explanation": "Option in custom enemy placement misc options which makes the player have to wait for Leda (Nadelritterin Leda) to give her speech in Enir-Ilim (Enir-Ilim) before fighting her (Ich dachte mir, dass ich Euch hier antreffen würde., etc)",
+      "english_text": "Keep Leda's speech in Enir-Ilim",
+      "text": ""
+    },
+    {
       "name": "EldenForm_liurniagate",
       "explanation": "Checkbox for logic option which blocks off the side path next to Stormveil Castle (Schloss Sturmschleier) which is an alternate way to reach Liurnia (full name Liurnia das Seenland)",
       "english_text": "Require going through Stormveil to reach Liurnia",
+      "text": ""
+    },
+    {
+      "name": "EldenForm_loadArchipelagoToolStripMenuItem",
+      "explanation": "[Archipelago only] Action in the Options menu for loading item data from the Archipelago servers, which is used for running randomizer in Archipelago",
+      "english_text": "Connect to Archipelago...",
       "text": ""
     },
     {
@@ -982,6 +1078,18 @@
       "text": "Markierungen sind erst nach Erreichen des Altus-Plateaus verfügbar"
     },
     {
+      "name": "EldenForm_markchecks",
+      "explanation": "Checkbox to add a bunch of markers on the in-game map with important locations for key items, which go away when you collect the items",
+      "english_text": "Add markers for unchecked key item locations",
+      "text": ""
+    },
+    {
+      "name": "EldenForm_markchecksap",
+      "explanation": "[Archipelago only] Archipelago version of markchecks, where important locations are called priority locations instead",
+      "english_text": "Add markers for all unchecked priority locations",
+      "text": ""
+    },
+    {
       "name": "EldenForm_markitems",
       "explanation": "Extension to markareas which also allows you to spend runes to mark the exact location of an item (the corpse to loot, or the boss that drops it)",
       "english_text": "Purchase markers for exact item locations from Kalé",
@@ -1040,6 +1148,30 @@
       "explanation": "DLC Start option which automatically gives the player all five whetblades for different weapon infusion types, including Eisernes Schleifmesser and Schwarzes Schleifmesser.",
       "english_text": "Give all whetblades",
       "text": "Erhalte alle Schleifmesser"
+    },
+    {
+      "name": "EldenForm_me2",
+      "explanation": "Misc option to make 'Launch Elden Ring' use ModEngine2 launcher",
+      "english_text": "Use ModEngine2 for built-in launcher",
+      "text": ""
+    },
+    {
+      "name": "EldenForm_me3",
+      "explanation": "Misc option to make 'Launch Elden Ring' use me3 launcher",
+      "english_text": "Use me3 for built-in launcher",
+      "text": ""
+    },
+    {
+      "name": "EldenForm_me3L",
+      "explanation": "Shown for me3 launcher when it's not packaged with randomizer",
+      "english_text": "Requires installing me3 separately",
+      "text": ""
+    },
+    {
+      "name": "EldenForm_mergeboss",
+      "explanation": "Enemy Randomizer option to merge boss categories, only shown when custom enemy placement is disabled",
+      "english_text": "Merge all boss categories",
+      "text": ""
     },
     {
       "name": "EldenForm_mergeButton",
@@ -1274,6 +1406,12 @@
       "explanation": "Button to open dialog box to set all options (checkboxes, seed, etc.) from a text string",
       "english_text": "Set options from string...",
       "text": "Optionen als String..."
+    },
+    {
+      "name": "EldenForm_overviewAp",
+      "explanation": "[Archipelago only] Explanation with overview of the mod, only shown in the randomizer's Archipelago build",
+      "english_text": "Check the Elden Ring Archipelago game guide linked from the release page for important setup and usage info. This implementation uses the apworld by Bedrock and client dll by Duck.",
+      "text": ""
     },
     {
       "name": "EldenForm_overviewL",
@@ -1528,6 +1666,12 @@
       "text": "Neuen Run würfeln!"
     },
     {
+      "name": "EldenForm_randomizeArchipelago",
+      "explanation": "Randomize button when the randomizer is in Archipelago mode",
+      "english_text": "Randomize for Archipelago",
+      "text": ""
+    },
+    {
       "name": "EldenForm_randomizeBoth",
       "explanation": "Randomize button when itemPage and enemyPage are both checked",
       "english_text": "Randomize items and enemies",
@@ -1586,6 +1730,12 @@
       "explanation": "Randomize button when neither itemPage nor enemyPage are checked",
       "english_text": "Run",
       "text": "Würfeln"
+    },
+    {
+      "name": "EldenForm_regionlock",
+      "explanation": "[Archipelago only] Option to add region lock items, which is the default for Archipelago, and part of custom item placement for regular randomizer",
+      "english_text": "Require a special region lock item to access each region",
+      "text": ""
     },
     {
       "name": "EldenForm_regularhp",
@@ -1696,6 +1846,12 @@
       "text": "Error"
     },
     {
+      "name": "EldenForm_runErrorHelper",
+      "explanation": "Shown when RandomizerHelper must be enabled for the given options to work, mainly markchecks currently",
+      "english_text": "Error: RandomizerHelper in Misc Options must be enabled with these settings",
+      "text": ""
+    },
+    {
       "name": "EldenForm_runErrorStatus",
       "explanation": "Shown in the status bar when randomizer files for any reason. {0} is a file name in the spoiler_logs directory",
       "english_text": "Error! Partial log in spoiler_logs directory as {0}",
@@ -1760,6 +1916,12 @@
       "explanation": "Shown in the status bar when randomization finishes. {0} is a file name in the spoiler_logs directory",
       "english_text": "Done! Hints and spoilers in spoiler_logs directory as {0} - Restart your game!!",
       "text": "Fertig! Hinweise und Spoiler sind im spoiler_logs Verzeichnis unter dem Namen {0} zu finden - Bitte starte das Spiel neu!!"
+    },
+    {
+      "name": "EldenForm_runSuccessResults",
+      "explanation": "Shown in the status bar when done running key item stats. The statistics are in the given file called {0}",
+      "english_text": "Done! Results in spoiler_logs directory as {0}",
+      "text": ""
     },
     {
       "name": "EldenForm_rustykey",
@@ -1840,6 +2002,12 @@
       "text": "Anzahl der Scherben, die benötigt werden, um den Siegelbaum zu verbrennen. Wenn nicht ausgewählt, werden alle Scherben benötigt."
     },
     {
+      "name": "EldenForm_skipdialogue",
+      "explanation": "Option in custom enemy placement misc options. Normally, the boss kill doesn't activate until remembrance boss dialogue is complete, like Godrick's speech, and this gives the boss drop while the dialogue is still playing",
+      "english_text": "Skip waiting for dialogue for boss kills",
+      "text": ""
+    },
+    {
       "name": "EldenForm_snowfast",
       "explanation": "When checked, this edits the map in Mountaintops of the Giants to allow skipping large amounts of it. It adds several spirit springs for Torrent and adds warp gates between near Castle Sol and near Fire Giant. The shortcuts allow going from the Grand Lift of Rold to Fire Giant in around 2 minutes",
       "english_text": "Add shortcuts in Mountaintops for faster traversal",
@@ -1876,6 +2044,12 @@
       "text": "Zaubereien/Anrufungen in Läden derselben Art platzieren"
     },
     {
+      "name": "EldenForm_springsanity",
+      "explanation": "[Archipelago only] Option for replacing spiritspring stones with any other item. This adds a new key item per stone, and by having the item in your inventorty you can unseal the spiritspring",
+      "english_text": "Randomize DLC spiritspring stones among other items",
+      "text": ""
+    },
+    {
       "name": "EldenForm_springseals",
       "explanation": "DLC option to randomize which seal unlocks which spiritspring. They're described in this item sold by Moore: Von der Sammlerbrut gefundene Notiz mit wichtigen Informationen. \"Solltet Ihr auf eine versiegelte Geisterquelle stoßen, so sucht in der Nähe nach gestapelten Steinen. Werft sie um, dann brecht Ihr das Siegel.\"",
       "english_text": "Randomize spiritspring seals",
@@ -1886,6 +2060,18 @@
       "explanation": "Further explanation for springseals option",
       "english_text": "Each stone stack unseals a random spiritspring",
       "text": "Jeder Steinstapel entsiegelt eine zufällige Geisterquelle"
+    },
+    {
+      "name": "EldenForm_stable",
+      "explanation": "Option in item randomizer to use an older version of its internal metadata about item definitions and locations",
+      "english_text": "Use stable version of item location metadata",
+      "text": ""
+    },
+    {
+      "name": "EldenForm_stableL",
+      "explanation": "Further explanation for stable item metadata, where {0} is replaced with a version string like v0.12. Normally, it is possible for item placement to change between randomizer versions if the metadata changes for implementing features or fixes, so this allows re-randomizing with a new version while keeping the item placement of a previous version.",
+      "english_text": "This will result in the same item placement as {0}. It prevents using new features and fixes and is not recommended unless you're continuing an older run.",
+      "text": ""
     },
     {
       "name": "EldenForm_status",
@@ -1904,6 +2090,18 @@
       "explanation": "Mod creation credits including translators, {0} is the developer username and {1} comes from the 'translators' field",
       "english_text": "Created by {0}, translated by {1}.",
       "text": "Mod erstellt von {0}, übersetzt von {1}."
+    },
+    {
+      "name": "EldenForm_stoneswordall",
+      "explanation": "[Archipelago only] Option to add a new key item called Stonesword Master Key. See also stoneswordall for normal randomizer",
+      "english_text": "Add a universal Stonesword Master Key",
+      "text": ""
+    },
+    {
+      "name": "EldenForm_stoneswordregion",
+      "explanation": "[Archipelago only] Option to add new key items like Limgrave Master Key and Weeping Master Key. See also stoneswordregion for normal randomizer",
+      "english_text": "Add Stonesword Master Keys for each region",
+      "text": ""
     },
     {
       "name": "EldenForm_swapboss",
@@ -1939,6 +2137,12 @@
       "name": "EldenForm_toggleDarkModeToolStripMenuItem",
       "explanation": "Menu option to enable or disable dark mode as the visual theme",
       "english_text": "Toggle dark mode",
+      "text": ""
+    },
+    {
+      "name": "EldenForm_traps",
+      "explanation": "[Archipelago only] Option to add new items called traps which inflict negative effects on the player",
+      "english_text": "Add trap items",
       "text": ""
     },
     {
@@ -2314,6 +2518,18 @@
       "text": "Datei existiert nicht: {0}"
     },
     {
+      "name": "GameMenu_archipelagoClientError",
+      "explanation": "[Archipelago only] UI message shown when the Archipelago client can't process item pickups or received items. The console is a box in-game which shows current status and allows entering commands.",
+      "english_text": "Error: er_archipelago.dll is not currently processing items.\nFix errors in the console before continuing.",
+      "text": ""
+    },
+    {
+      "name": "GameMenu_archipelagoClientMissing",
+      "explanation": "[Archipelago only] UI message shown when the randomizer is run with Archipelago, but the client dll is completely missing or can't make a valid server connection.",
+      "english_text": "Error: er_archipelago.dll is not detected or connected.\nIt must be used for Archipelago or else item pickups won't work.",
+      "text": ""
+    },
+    {
       "name": "GameMenu_ashenGrace",
       "explanation": "Changes the name of Ashen Capital (Leyndell, Aschene Hauptstadt) graces when royalaccess option is enabled, because the option allows Royal and Ashen graces with the same names to coexist. {0} is replaced with the name of the grace, so in English, this renames: Erdtree Sanctuary -> Erdtree Sanctuary (Ashen)",
       "english_text": "{0} (Ashen)",
@@ -2408,6 +2624,12 @@
       "explanation": "Dialog option which appears in-game when the player purchases a hint, to mark the overall area (like Limgrave) of a required item on the map",
       "english_text": "Mark a required item's overall area",
       "text": "Den groben Bereich eines benötigten Gegenstandes markieren"
+    },
+    {
+      "name": "GameMenu_hintMarkedArea",
+      "explanation": "In-game popup which shows when buying a hint, where {0} is replaced with the area of the hinted item. It's based on in-game message 'A red mark was made on the map', but it may not be red: Eine rote Markierung wurde auf der Karte platziert.",
+      "english_text": "A mark was made in {0}",
+      "text": ""
     },
     {
       "name": "GameMenu_hintMarkItem",
@@ -2729,9 +2951,15 @@
     },
     {
       "name": "HelperOptions_equipWeapons",
-      "explanation": "RandomizerOption when auto-equip is enabled, to auto-equip weapons and shields when they are acquired",
+      "explanation": "RandomizerHelper option when auto-equip is enabled, to auto-equip weapons and shields when they are acquired",
       "english_text": "Auto-equip weapons",
       "text": "Rüste Waffen automatisch aus"
+    },
+    {
+      "name": "HelperOptions_noHeavyLoad",
+      "explanation": "RandomizerHelper option which prevents heavy load (fat load) when too much is equipped, helpful for auto-equip. The in-game terms are Kl. Last and Mitt. Last",
+      "english_text": "Use light or medium equip load regardless of equipment",
+      "text": ""
     },
     {
       "name": "HelperOptions_regionLockWeapons",
@@ -2767,6 +2995,12 @@
       "name": "ItemPanel_TabTypeDesc_ItemShards",
       "explanation": "Tab name for splitting up key items into shards in custom item placement.",
       "english_text": "Key item shards",
+      "text": ""
+    },
+    {
+      "name": "ItemPanel_TabTypeDesc_NewItems",
+      "explanation": "Tab name for adding new key items in custom item placement.",
+      "english_text": "New key items",
       "text": ""
     },
     {
@@ -2812,6 +3046,12 @@
       "text": ""
     },
     {
+      "name": "ItemPanel_TabTypeExplain_NewItems",
+      "explanation": "Detailed explanation for new key item tab in custom item placement. They act like key items.",
+      "english_text": "When enabled, new key items are added to the major key item group, incorporated into logic, and may add or modify in-game barriers. If randomizing DLC is disabled, DLC items are automatically excluded.",
+      "text": ""
+    },
+    {
       "name": "ItemPanel_TabTypeExplain_Overview",
       "explanation": "Detailed explanation for custom item placement in the default Overview tab. This references the left sidebar which allows switching to different settings to configure, some of which are rules which are applied during randomization. Some settings are arranged in a hierarchy or tree, so this also points out that you can click on those to configure settings and add new rules. This text has some overlap with EldenForm_customitemHelp.",
       "english_text": "Custom item placement is an advanced mode for detailed configuration of items and locations. Settings configured in custom item placement won't apply anymore if it's disabled. Select any category on the left to configure placement rules. In some cases, you can add new custom rules under root categories.",
@@ -2846,6 +3086,12 @@
       "explanation": "Option in custom item placement. When selected, there is no separation between items from different sources",
       "english_text": "None",
       "text": "Keine"
+    },
+    {
+      "name": "ItemPreset_bbprogression",
+      "explanation": "Option in Upgrade Bell Bearings in custom item placement, enabled by default. Normally, Bell Bearings are placed in increasing order matching where they are originally found, and this allows disabling that.",
+      "english_text": "Place Bell Bearings in their vanilla regions",
+      "text": ""
     },
     {
       "name": "ItemPreset_biasItemSpread",
@@ -3682,6 +3928,48 @@
       "text": ""
     },
     {
+      "name": "ItemPreset_NewItemGroup_imbuedsplit",
+      "explanation": "Group of new key items in custom item placement which replace the original Imbued Sword Keys (Magischer Schwertschlüssel) with individual keys like Crumbling Sword Key or Chapel Sword Key. 'Split' is an adjective here. New key item names are not localized yet.",
+      "english_text": "Split Imbued Sword Keys",
+      "text": ""
+    },
+    {
+      "name": "ItemPreset_NewItemGroup_other",
+      "explanation": "Group of new key items in custom item placement with items not part of any group",
+      "english_text": "Other",
+      "text": ""
+    },
+    {
+      "name": "ItemPreset_NewItemGroup_regionlock",
+      "explanation": "Group of new key items in custom item placement which act as region locks, preventing access to a region unless you have them",
+      "english_text": "Region lock items",
+      "text": ""
+    },
+    {
+      "name": "ItemPreset_NewItemGroup_springsanity",
+      "explanation": "Group of new key items in custom item placement which unseal spiritspring stones when you have them",
+      "english_text": "Spiritspring stones",
+      "text": ""
+    },
+    {
+      "name": "ItemPreset_NewItemGroup_stoneswordall",
+      "explanation": "New key item in custom item placement which grants access to every Stonesword Key seal if you have it, and prevents access otherwise. A master key means it opens every lock, and you don't have to spend it once you have it.",
+      "english_text": "Universal Stonesword Master Key",
+      "text": ""
+    },
+    {
+      "name": "ItemPreset_NewItemGroup_stoneswordregion",
+      "explanation": "Group of new key items in custom item placement which grant access to Stonesword Key seals per-region, like Limgrave Master Key and Weeping Master Key",
+      "english_text": "Stonesword Master Keys per region",
+      "text": ""
+    },
+    {
+      "name": "ItemPreset_newItemsDescTitle",
+      "explanation": "Appears before a list of new key items in the 'Overview' tab in key item placement summary, the same as ItemPanel_TabTypeDesc_NewItems but with a colon in English",
+      "english_text": "New key items:",
+      "text": ""
+    },
+    {
       "name": "ItemPreset_norandomItems",
       "explanation": "Label in custom item placement to show which items and locations are never randomized, which appears in the 'Overview' tab in the summary",
       "english_text": "Not randomized:",
@@ -3931,6 +4219,30 @@
       "name": "ItemPreset_shardDescTitle",
       "explanation": "Appears before a list of key item shards in the 'Overview' tab in key item placement summary, the same as ItemPanel_TabTypeDesc_ItemShards but with a colon in English",
       "english_text": "Key item shards:",
+      "text": ""
+    },
+    {
+      "name": "KeyItemStatsForm_count",
+      "explanation": "Option for how many seeds to generate when running key item stats in the Options menu",
+      "english_text": "Iterations:",
+      "text": ""
+    },
+    {
+      "name": "KeyItemStatsForm_explain",
+      "explanation": "Explanation for running key item stats in the Options menu. This produces results like, an item was found in an area in 20% of tested seeds, in the spoiler_logs directory.",
+      "english_text": "This tool allows running the key item pass in item randomizer many times for the current item options and gathering statistics for which items were placed where. These numbers are written to a file in the spoiler_logs directory.",
+      "text": ""
+    },
+    {
+      "name": "KeyItemStatsForm_title",
+      "explanation": "Title for running key item statistics, matching EldenForm_keyItemStatsToolStripMenuItem",
+      "english_text": "Run key item stats",
+      "text": ""
+    },
+    {
+      "name": "LoadArchipelagoForm_load",
+      "explanation": "[Archipelago only] Button which loads Archipelago item data from the given room URL",
+      "english_text": "Load",
       "text": ""
     },
     {

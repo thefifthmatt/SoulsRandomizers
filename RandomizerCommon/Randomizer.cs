@@ -53,7 +53,7 @@ namespace RandomizerCommon
 #endif
         };
 
-        public static readonly string EldenVersion = "v0.13pre1";
+        public static readonly string EldenVersion = "v0.13";
         public static readonly string EldenApVersion = "0.2.0";
         public static readonly string DS1Version = "v0.1.3";
         public static readonly string DS3Version = "v0.4.1";
@@ -456,8 +456,8 @@ namespace RandomizerCommon
 
                 container.RegisterSingleton<LocationData>(factory => factory.GetInstance<EldenLocationDataScraper>().FindItems());
                 container.Register<EldenLocationDataScraper>();
-                container.Register<HintMarker>();
                 container.Register<EldenMaterialRandomizer>();
+                container.RegisterSingleton<HintMarker>();
                 // TODO: Split heavy ESD editing out of CharacterWriter into Elden Ring directory with common utils
                 container.RegisterSingleton<CharacterWriter>();
 
@@ -489,6 +489,23 @@ namespace RandomizerCommon
                         ann.AddRandomaniaItems();
                     }
                     container.GetInstance<ExternalLocationData>().LoadLocations();
+
+                    if (opt["keyitemstats"])
+                    {
+                        int testCount = opt.GetIntOrDefault(RandomizerOptions.IntOpt.Tests);
+                        object notifyLock = new object();
+                        container.Register<KeyItemsPermutation.Stats>();
+                        container.GetInstance<KeyItemsPermutation.Stats>().DumpStats(testCount, count =>
+                        {
+                            lock (notifyLock)
+                            {
+#if !DEBUG
+                                notify?.Invoke($"Generating stats for {count}/{testCount} seeds");
+#endif
+                            }
+                        });
+                        return;
+                    }
 
                     Random random = new Random(seed);
                     Permutation perm = container.GetInstance<Permutation>();
@@ -547,7 +564,7 @@ namespace RandomizerCommon
                 {
                     new GestureRandomizer(game).Randomize(opt);
                 }
-                EldenMiscSetup.EldenCommonPass(game, opt, messages, events, permResult);
+                EldenMiscSetup.EldenCommonPass(game, opt, messages, events, container.GetInstance<AnnotationData>(), permResult);
 
                 if (!opt["dryrun"])
                 {

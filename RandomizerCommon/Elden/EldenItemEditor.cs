@@ -2698,9 +2698,9 @@ namespace RandomizerCommon
                 throw new Exception($"Gates were enabled but not edited: {string.Join(", ", missingGates)}");
             }
 
-            if (opt["regionlock"])
+            if (opt["altusgate"])
             {
-                // Additional misc edit for Radahn stake skip, only in regionlock for now (technically accessible without Altus)
+                // Additional misc edit for Radahn stake skip, mainly associated with Altus access
                 // Plague map is m60_50_39_00. This is a big death plane but should be fine
                 MSBE.Part.Collision col = copyCollisionInMap("m60_50_38_00", "h503851");
                 col.Position = new Vector3(30, 0, 0);

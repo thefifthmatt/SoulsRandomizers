@@ -349,6 +349,8 @@ namespace RandomizerCommon.Models
 
         public ItemPreset DefaultPreset => ann.DefaultPreset;
 
+        public List<NewItemAnnotation> NewItems => ann.NewItems;
+
         public string ToDisplay(SwitchRef re)
         {
             if (re is ItemRef itemRef)
