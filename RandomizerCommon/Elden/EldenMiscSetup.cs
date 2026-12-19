@@ -504,6 +504,7 @@ namespace RandomizerCommon
                 SortedDictionary<int, int> sealMapping = new();
                 // Key item spiritspring stones take priority over this swap
                 HashSet<ItemKey> newItems = ann?.GetNewItems() ?? new();
+                // This may be empty
                 List<int> springIds = sealedSprings.Where(e => !newItems.Contains(new ItemKey(ItemType.Goods, e.Value.ItemID))).Select(e => e.Key).ToList();
                 List<int> sealIds = springIds.ToList();
                 Random sealRandom = new Random((int)opt.Seed + 38);

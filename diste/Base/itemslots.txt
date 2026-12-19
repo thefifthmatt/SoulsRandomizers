@@ -10193,7 +10193,7 @@ Slots:
   Text: On a corpse in front of a secluded altar after the Miquella's Cross hidden in Belurat, accessed through a doorway found by climbing over rubble to the right of the scorpion tower entrance
   Area: belurat
   FullArea: belurat belurat_swamp belurat_stairs belurat_enirilim
-  Tags: ''
+  Tags: talisman
 - Key: '200000,0:0020007640::'
   DebugText:
   - Glass Shard - lot 20000640[asset AEG463_625_9064 (Hornsent Corpse) in m20_00_00_00 (Belurat, Tower Settlement)] Glass Shard

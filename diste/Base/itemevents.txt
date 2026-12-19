@@ -2262,14 +2262,31 @@ ItemEvents:
     - EndIfEventFlag(EventEndType.End, ON, TargetEventFlagType.EventFlag, 16000800)
     - SetEventFlag(TargetEventFlagType.EventFlag, 16007690, OFF)
     Replaces:
-    - From: IfEventFlag(AND_01, ON, TargetEventFlagType.EventFlag, X0_4)
-      To: IfEventFlag(AND_01, OFF, TargetEventFlagType.EventFlag, 16007690)
+    - From: X0_4
+      To: 16007690
+      Type: Flag
   FlagTemplate:
   - Type: loc
     EventFlag: 16007690
   DebugInfo:
   - EventFlags 16007690
   - m16_00_00_00 (Volcano Manor) - SetEventFlag(16007690) - Serpent-Hunter
+  DebugCommands:
+  - SetNetworkSyncState(Disabled)
+  - EndIfPlayerIsInWorldType(EventEndType.End, WorldType.OtherWorld)
+  - EndIfEventFlag(EventEndType.End, ON, TargetEventFlagType.EventFlag, 16000800)
+  - ChangeAssetEnableState(X4_4, Enabled)
+  - ForceAnimationPlayback(X4_4, 0, false, false, false, ComparisonType.Equal, 1)
+  - IfEventFlag(MAIN, ON, TargetEventFlagType.EventFlag, 16002695)
+  - IfEventFlag(AND_01, ON, TargetEventFlagType.EventFlag, X0_4)
+  - SkipIfConditionGroupStateUncompiled(3, PASS, AND_01)
+  - ChangeAssetEnableState(X4_4, Disabled)
+  - DeleteAssetfollowingSFX(X8_4, true)
+  - EndUnconditionally(EventEndType.End)
+  - CreateAssetfollowingSFX(X8_4, 90, 6102)
+  - ForceAnimationPlayback(X4_4, 0, false, false, false, ComparisonType.Equal, 1)
+  - SetObjactState(X4_4, 99340, Enabled)
+  - SetEventFlag(TargetEventFlagType.EventFlag, 16007690, OFF)
 - ID: 16002691
   Map: m16_00_00_00
   Comment: To perform the actual SH acquisition, use same condition as prior event
@@ -2283,9 +2300,43 @@ ItemEvents:
   FlagTemplate:
   - Type: loc
     EventFlag: 16007690
+  DebugCommands:
+  - IfEventFlag(OR_15, ON, TargetEventFlagType.EventFlag, 16000800)
+  - IfPlayerIsInWorldType(OR_15, WorldType.OtherWorld)
+  - EndIfConditionGroupStateUncompiled(EventEndType.End, PASS, OR_15)
+  - IfActionButtonInArea(AND_02, 9532, X4_4)
+  - IfEventFlag(AND_02, ON, TargetEventFlagType.EventFlag, 16002696)
+  - WaitForConditionGroupState(PASS, AND_02)
+  - DeleteAssetfollowingSFX(X4_4, true)
+  - IssueShortWarpRequest(10000, TargetEntityType.Area, X8_4, -1)
+  - ForceAnimationPlayback(10000, 60530, false, false, false, ComparisonType.Equal, 1)
+  - ForceAnimationPlayback(X0_4, 1, false, false, false, ComparisonType.Equal, 1)
+  - WaitFixedTimeSeconds(2.8)
+  - ChangeAssetEnableState(X0_4, Disabled)
+  - WaitFixedTimeSeconds(0.1)
+  - AwardItemLot(16000690)
 - ID: 16002695
   Map: m16_00_00_00
   Comment: This is what sets the flag, and the event ending is required to show the item. Use the same condition as before (region check if Rykard still alive)
+  DebugCommands:
+  - EndIfPlayerIsInWorldType(EventEndType.End, WorldType.OtherWorld)
+  - EndIfEventFlag(EventEndType.End, ON, TargetEventFlagType.EventFlag, 16000800)
+  - IfPlayerIsInWorldType(AND_01, WorldType.OwnWorld)
+  - IfInoutsideArea(AND_01, InsideOutsideState.Inside, 10000, 16002165, 1)
+  - IfConditionGroup(MAIN, PASS, AND_01)
+  - IfPlayerHasdoesntHaveItemIncludingBbox(OR_04, ItemType.Weapon, 17030000, OwnershipState.Owns)
+  - IfPlayerHasdoesntHaveItemIncludingBbox(OR_04, ItemType.Weapon, 17030001, OwnershipState.Owns)
+  - IfPlayerHasdoesntHaveItemIncludingBbox(OR_04, ItemType.Weapon, 17030002, OwnershipState.Owns)
+  - IfPlayerHasdoesntHaveItemIncludingBbox(OR_04, ItemType.Weapon, 17030003, OwnershipState.Owns)
+  - IfPlayerHasdoesntHaveItemIncludingBbox(OR_04, ItemType.Weapon, 17030004, OwnershipState.Owns)
+  - IfPlayerHasdoesntHaveItemIncludingBbox(OR_04, ItemType.Weapon, 17030005, OwnershipState.Owns)
+  - IfPlayerHasdoesntHaveItemIncludingBbox(OR_04, ItemType.Weapon, 17030006, OwnershipState.Owns)
+  - IfPlayerHasdoesntHaveItemIncludingBbox(OR_04, ItemType.Weapon, 17030007, OwnershipState.Owns)
+  - IfPlayerHasdoesntHaveItemIncludingBbox(OR_04, ItemType.Weapon, 17030008, OwnershipState.Owns)
+  - IfPlayerHasdoesntHaveItemIncludingBbox(OR_04, ItemType.Weapon, 17030009, OwnershipState.Owns)
+  - IfPlayerHasdoesntHaveItemIncludingBbox(OR_04, ItemType.Weapon, 17030010, OwnershipState.Owns)
+  - SkipIfConditionGroupStateUncompiled(1, PASS, OR_04)
+  - SetEventFlag(TargetEventFlagType.EventFlag, 16002696, ON)
 - ID: 16002855
   Map: m16_00_00_00
   Comment: Enabling treasure if flag not set
@@ -4860,6 +4911,7 @@ LogicGates:
 - BlockArea: ellac
   Block:
   - m61_47_43_00 AEG099_028 overworld 94.502 167.810 -14.801 -130.000
+  - m61_48_39_00 AEG099_029 overworld -91.374 51.867 -10.710 32.964
   - col m61_46_45_00 h900100 -180.369 -1.350 3.217 -90.000
   - col m61_46_45_00 h900120 -180.369 -1.350 3.217 -90.000
   Hide:

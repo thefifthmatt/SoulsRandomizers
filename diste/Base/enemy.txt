@@ -76341,12 +76341,12 @@ Enemies:
 - ID: 2246390200
   Map: m61_11_09_02
   Name: m61_46_39_00-c5170_9000
-  Class: DupeOnly
+  Class: None
   Tags: exclude:unkillable perceptive friendly
 - ID: 2246420300
   Map: m61_11_10_02
   Name: m61_46_42_00-c5170_9000
-  Class: DupeOnly
+  Class: None
   Tags: exclude:unkillable perceptive
   BuddyGroup: 2046425100
 - ID: 2045460200
@@ -76354,7 +76354,7 @@ Enemies:
   Name: m61_45_46_00-c5170_9000
   DupeMap: m61_11_11_12
   DupePartName: m61_45_46_10-c5170_9000
-  Class: DupeOnly
+  Class: None
   Tags: exclude:unkillable perceptive
   BuddyGroup: 2045465100
 - ID: 2247460201
@@ -76367,23 +76367,23 @@ Enemies:
 - ID: 2248400200
   Map: m61_12_10_02
   Name: m61_48_40_00-c5170_9000
-  Class: DupeOnly
+  Class: None
   Tags: exclude:unkillable perceptive
 - ID: 2248460291
   Map: m61_12_11_02
   Name: m61_48_46_00-c5170_9001
-  Class: DupeOnly
+  Class: None
   Tags: exclude:unkillable perceptive
 - ID: 2050460300
   Map: m61_12_11_02
   Name: m61_50_46_00-c5170_9000
-  Class: DupeOnly
+  Class: None
   Tags: exclude:unkillable perceptive
   BuddyGroup: 2050465100
 - ID: 2050460310
   Map: m61_12_11_02
   Name: m61_50_46_00-c5170_9001
-  Class: DupeOnly
+  Class: None
   Tags: exclude:unkillable perceptive
   BuddyGroup: 2050465100
 - ID: 2821984
@@ -76393,7 +76393,7 @@ Enemies:
 - ID: 2251450280
   Map: m61_12_11_02
   Name: m61_51_45_00-c5170_9000
-  Class: DupeOnly
+  Class: None
   Tags: exclude:unkillable perceptive
 - ID: 2821985
   Map: m61_13_12_02

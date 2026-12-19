@@ -295,7 +295,10 @@ namespace RandomizerCommon
                 if (itemPreset?.NewItems != null)
                 {
                     presetGroups.UnionWith(itemPreset.NewItems.Select(i => i.Group).Where(x => x != null));
-                    presetIds.UnionWith(itemPreset.NewItems.Select(i => i.Key).Where(x => x != null));
+                    // This requires a bit of extra logic as it's before preset processing, which also validates it.
+                    // Currently this must happen before processing because new items can have config names and be part of item groups,
+                    // which are used when resolving per-item preset configuration.
+                    presetIds.UnionWith(itemPreset.NewItems.Where(i => i.Item?.ID != null).Select(i => ItemPreset.TryParseItemID(i.Item.ID, out ItemKey key) ? key : null).Where(x => x != null));
                 }
                 foreach (NewItemAnnotation newItem in ann.NewItems)
                 {
@@ -364,7 +367,7 @@ namespace RandomizerCommon
                 {
                     ItemGroups["remove"].AddRange(ItemGroups["removecraft"]);
                 }
-                if (opt["imbuedsplit"])
+                if (ItemOpts["imbuedsplit"])
                 {
                     ItemGroups["remove"].AddRange(ItemGroups["removeimbued"]);
                 }
@@ -381,7 +384,7 @@ namespace RandomizerCommon
                 }
                 if (ItemGroups.ContainsKey("stonesword"))
                 {
-                    if (opt["stoneswordregion"] || opt["stoneswordall"])
+                    if (ItemOpts["stoneswordregion"] || ItemOpts["stoneswordall"])
                     {
                         ItemGroups["remove"].AddRange(ItemGroups["stonesword"]);
                     }

@@ -17748,8 +17748,8 @@ EnemyEvents:
 - ID: 90005391
   Map: common_func
   Template:
-  - Type: multichr
-    Entity: 1035430230
+  - Type: multichrarg
+    Entities: 1035430230 1036540355 1042530350 1035430280 1047370350
     ArgEntities: X12 X8
     Add:
     - Cmd: GotoUnconditionally(Label.Label1)

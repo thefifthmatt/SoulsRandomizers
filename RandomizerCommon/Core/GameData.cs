@@ -2087,6 +2087,8 @@ namespace RandomizerCommon
             {
                 return !missingDlc.Contains(file.Archive);
             }
+            // Files which are sometimes corrupted in Elden Ring, so do a quick SHA1 check on just these. If not German, other languages may have issues, like porbr or itait
+            HashSet<string> sentinelFiles = new() { "/msg/deude/item_dlc02.msgbnd.dcx", "/msg/deude/menu_dlc02.msgbnd.dcx" };
             bool fileOkay(VanillaFile file)
             {
                 FileInfo localFile = new FileInfo(GetVanillaPath(file.Path));
@@ -2097,6 +2099,10 @@ namespace RandomizerCommon
                 // Use lengths to verify file contents.
                 // Hash could be checked for all files, but that's a lot of I/O the way things are currently set up.
                 if (file.Length != localFile.Length)
+                {
+                    return false;
+                }
+                if (sentinelFiles.Contains(file.Path) && GetSHA1FileHash(localFile.FullName) != file.Hash)
                 {
                     return false;
                 }
@@ -2159,9 +2165,16 @@ namespace RandomizerCommon
                 // This throws an error if any of the files could not be found
                 foreach ((string path, byte[] data) in BhdExtractor.EnumerateBdtFiles(Type, gameDir, extractPaths))
                 {
-                    if (allPaths.TryGetValue(path, out VanillaFile file) && data.Length != file.Length)
+                    if (allPaths.TryGetValue(path, out VanillaFile file))
                     {
-                        mismatchFiles.Add(path);
+                        if (data.Length != file.Length)
+                        {
+                            mismatchFiles.Add(path);
+                        }
+                        else if (sentinelFiles.Contains(path) && GetSHA1BytesHash(data) != file.Hash)
+                        {
+                            mismatchFiles.Add(path);
+                        }
                     }
                     string outPath = GetVanillaPath(path);
                     Directory.CreateDirectory(Path.GetDirectoryName(outPath));
@@ -2175,7 +2188,9 @@ namespace RandomizerCommon
             }
             else
             {
-                Console.WriteLine($"Extracted {fixPaths.Count} game files, but at least {mismatchedFiles.Count} files have unexpected contents. This could indicate this version of the randomizer may be incompatible with the installed game version.");
+                Console.WriteLine($"Extracted {fixPaths.Count} game files, but at least {mismatchedFiles.Count} files have unexpected contents.");
+                Console.WriteLine($"Verify integrity of installed files in Steam in case any files got accidentally corrupted.");
+                Console.WriteLine($"If mismatches remain, this version of the randomizer may be incompatible with the installed game version.");
                 Console.WriteLine($"Mismatched files in Vanilla directory: {string.Join(", ", mismatchedFiles)}");
             }
             // This can be slightly memory-intensive, around 50 MB, so try this if it does anything.

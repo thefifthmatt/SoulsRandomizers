@@ -53,7 +53,7 @@ namespace RandomizerCommon
 #endif
         };
 
-        public static readonly string EldenVersion = "v0.13";
+        public static readonly string EldenVersion = "v0.13.1";
         public static readonly string EldenApVersion = "0.2.0";
         public static readonly string DS1Version = "v0.1.3";
         public static readonly string DS3Version = "v0.4.1";
